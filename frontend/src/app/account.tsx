@@ -41,7 +41,7 @@ export function AccountLink() {
 
 function Password({name='password',label='비밀번호',fresh=false}:{name?:string;label?:string;fresh?:boolean}) {
   return <label>{label}<input name={name} type="password" autoComplete={fresh?'new-password':'current-password'}
-    minLength={fresh?10:undefined} maxLength={72} placeholder={fresh?'10자 이상 입력해 주세요':'비밀번호 입력'} required/></label>;
+    minLength={fresh?8:undefined} maxLength={72} placeholder={fresh?'8자 이상 입력해 주세요':'비밀번호 입력'} required/></label>;
 }
 
 function NewPassword() {
@@ -121,6 +121,7 @@ export default function AccountPage({mode}:{mode:Mode}) {
     const account={email:email.trim()};
     const proof={account,code:field('code')};
     run(async()=>{
+      if (data.has('repeat') && Array.from(password).length < 8) throw Error('비밀번호는 8자 이상 입력해 주세요.');
       if (data.has('repeat') && password!==field('repeat')) throw Error('비밀번호가 서로 달라요.');
       if (form.name==='nickname' && user) {
         const nickname=field('nickname').trim();

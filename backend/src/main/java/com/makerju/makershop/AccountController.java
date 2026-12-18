@@ -67,8 +67,8 @@ class AccountController {
     }
 
     private void validatePassword(String password) {
-        if (password.length() < 10 || password.getBytes(StandardCharsets.UTF_8).length > 72)
-            throw error(400,"비밀번호는 10자 이상, UTF-8 기준 72바이트 이하로 입력해 주세요.");
+        if (password.codePointCount(0, password.length()) < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72)
+            throw error(400,"비밀번호는 8자 이상, UTF-8 기준 72바이트 이하로 입력해 주세요.");
     }
 
     private boolean matches(String raw, String hash) {

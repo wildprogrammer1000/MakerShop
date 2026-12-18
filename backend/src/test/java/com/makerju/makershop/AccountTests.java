@@ -26,7 +26,7 @@ class AccountTests {
     @MockitoBean JavaMailSender mail;
     @Autowired MemberMapper db;
     private final JsonMapper json = new JsonMapper();
-    private final String password = "strong-test-password";
+    private final String password = "Test123!";
     private String code;
 
     class Browser {
@@ -63,6 +63,7 @@ class AccountTests {
         var registration = Map.of("proof",proof,"nickname","고양이","terms",true,"privacy",true,"password",password);
         other.post("auth/signup",registration,400);
         user.post("auth/signup",Map.of("proof",proof,"nickname","cat","terms",false,"privacy",true,"password",password),400);
+        user.post("auth/signup",Map.of("proof",proof,"nickname","cat","terms",true,"privacy",true,"password","Test12!"),400);
         assertTrue(user.post("auth/signup",registration,200).contains("MEMBER"));
         user.post("auth/signup",registration,400);
         assertNotEquals(password,db.byEmail("guest@example.org").hash());
@@ -71,11 +72,13 @@ class AccountTests {
         user.request("PATCH","me",Map.of("nickname","별이"),200,true);
         other.post("auth/login",login,200);
         user.post("auth/reset/code",address,200);
-        user.post("auth/reset",Map.of("proof",Map.of("account",address,"code",code),"password","changed-password"),200);
+        user.post("auth/reset",Map.of("proof",Map.of("account",address,"code",code),"password","Next12!"),400);
+        user.post("auth/reset",Map.of("proof",Map.of("account",address,"code",code),"password","Next123!"),200);
         assertTrue(other.get("auth/session",200).contains("\"user\":null"));
         user.post("auth/login",login,401);
-        user.post("auth/login",Map.of("account",address,"password","changed-password"),200);
-        user.post("me/password",Map.of("current","changed-password","password",password),200);
+        user.post("auth/login",Map.of("account",address,"password","Next123!"),200);
+        user.post("me/password",Map.of("current","Next123!","password","Test12!"),400);
+        user.post("me/password",Map.of("current","Next123!","password",password),200);
         user.post("auth/login",login,200);
         user.request("DELETE","me",Map.of("password",password),200,true);
         assertNull(db.byEmail("guest@example.org"));
