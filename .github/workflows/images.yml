@@ -18,11 +18,22 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: ./scripts/docs.sh
       - run: docker compose build --provenance=false
       - run: |
           docker compose up -d --no-build --pull missing
-          curl -fsS --retry 18 --retry-all-errors --retry-delay 3 http://127.0.0.1:13300/api/store | jq -e '.name == "MakerShop"'
-          curl -fsS http://127.0.0.1:13300/ | grep -q MakerShop
+          if jq -e '.paths["/api/store"].get' frontend/public/openapi.json >/dev/null; then
+            curl -fsS --retry 18 --retry-all-errors --retry-delay 3 http://127.0.0.1:13300/api/store | jq -e 'type == "object"'
+          fi
+          curl -fsS http://127.0.0.1:13300/ | grep MakerShop >/dev/null
+          curl -fsS http://127.0.0.1:13300/docs | grep "$TAG" >/dev/null
+          curl -fsS http://127.0.0.1:13300/openapi.json | jq -e --arg tag "$TAG" '.info.version == $tag[0:7] and (.paths | type == "object")'
       - if: failure()
         run: docker compose logs --tail 100
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

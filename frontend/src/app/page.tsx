@@ -55,6 +55,6 @@ export default function Home() {
         <figcaption>01 &nbsp; / &nbsp; MINI FIGURE</figcaption>
       </figure>
     </section>
-    <footer>© MakerShop <span>DESIGNED &amp; MADE IN KOREA</span></footer>
+    <footer>© MakerShop <a href="/docs">프로젝트 문서 ↗</a><span>DESIGNED &amp; MADE IN KOREA</span></footer>
   </main>;
 }

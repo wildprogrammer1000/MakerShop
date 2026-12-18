@@ -1,0 +1,55 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MakerShop API",
+    "version": "ba2dcd7"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/store": {
+      "get": {
+        "tags": [
+          "store-controller"
+        ],
+        "summary": "매장 정보 조회",
+        "description": "로그인 없이 홈 화면에 표시할 매장 이름과 공지를 조회합니다.",
+        "operationId": "store",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Store"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Store": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "매장 이름",
+            "example": "MakerShop"
+          },
+          "announcement": {
+            "type": "string",
+            "description": "홈에 표시할 공지",
+            "example": "첫 컬렉션을 준비하고 있어요."
+          }
+        }
+      }
+    }
+  }
+}

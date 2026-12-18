@@ -1,5 +1,7 @@
 package com.makerju.makershop;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,7 +16,10 @@ interface StoreMapper {
 
 @RestController
 public class StoreController {
-    public record Store(String name, String announcement) {}
+    public record Store(
+        @Schema(description = "매장 이름", example = "MakerShop") String name,
+        @Schema(description = "홈에 표시할 공지", example = "첫 컬렉션을 준비하고 있어요.") String announcement
+    ) {}
     private final StoreMapper mapper;
 
     StoreController(StoreMapper mapper, @Value("${makershop.admin-email}") String adminEmail) {
@@ -22,7 +27,8 @@ public class StoreController {
         this.mapper = mapper;
     }
 
-    @GetMapping("/api/store")
+    @Operation(summary = "매장 정보 조회", description = "로그인 없이 홈 화면에 표시할 매장 이름과 공지를 조회합니다.")
+    @GetMapping(value = "/api/store", produces = "application/json")
     public Store store() {
         return mapper.current();
     }
