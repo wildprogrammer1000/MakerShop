@@ -1,6 +1,6 @@
 # MakerShop
 
-[메이커샵](https://makershop.seungjuh.com) · 직접 설계하고 만드는 생활 소품 쇼핑몰
+[메이커샵](https://makershop.seungjuh.com) · 3D 프린터로 직접 출력한 미니 피규어 쇼핑몰
 
 현재 단계는 오픈 준비 페이지와 매장 정보 API입니다. 주문·결제·회원 계정 기능은 아직 없습니다.
 

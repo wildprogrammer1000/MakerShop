@@ -16,28 +16,43 @@ export default function Home() {
     </svg>MakerShop</strong><small>COMING SOON</small></header>
     <section>
       <article><b>MAKERSHOP &nbsp; / &nbsp; VOL. 01</b>
-        <h1>일상을 위한<br/>작은 물건들<span>.</span></h1>
-        <p>직접 설계하고 한 겹씩 만드는 생활 소품.<br/>{message}</p>
+        <h1>책상 위의<br/>작은 친구들<span>.</span></h1>
+        <p>3D 프린터로 직접 출력한 미니 피규어.<br/>{message}</p>
       </article>
       <figure>
-        <svg viewBox="0 0 500 500" role="img" aria-label="주황색 골지 갓과 크림색 받침으로 만든 테이블 조명 일러스트">
+        <svg viewBox="0 0 500 500" role="img" aria-label="크림색 배와 동그란 발을 가진 주황색 고양이 미니 피규어">
           <defs>
-            <linearGradient id="base"><stop stopColor="#b39976"/><stop offset=".28" stopColor="#fff9db"/><stop offset=".69" stopColor="#e2d2af"/><stop offset="1" stopColor="#897351"/></linearGradient>
-            <linearGradient id="shade"><stop stopColor="#ec4713"/><stop offset=".28" stopColor="#ff9652"/><stop offset=".62" stopColor="#fc5a14"/><stop offset="1" stopColor="#af280b"/></linearGradient>
-            <filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="11"/></filter>
+            <radialGradient id="orange" cx=".32" cy=".22" r=".83">
+              <stop stopColor="#ffb366"/><stop offset=".65" stopColor="#ff742c"/><stop offset="1" stopColor="#cf4113"/>
+            </radialGradient>
+            <radialGradient id="cream" cx=".35" cy=".25" r=".8">
+              <stop stopColor="#fff9e8"/><stop offset=".75" stopColor="#ffe9c3"/><stop offset="1" stopColor="#e5ae78"/>
+            </radialGradient>
+            <pattern id="layers" width="4" height="3" patternUnits="userSpaceOnUse">
+              <path d="M0 0h4" stroke="#913608" strokeOpacity=".14"/>
+            </pattern>
+            <filter id="blur" x="-50%" y="-150%" width="200%" height="400%"><feGaussianBlur stdDeviation="10"/></filter>
+            <path id="head" d="M116 168Q111 114 128 74Q136 53 155 63L214 99Q250 92 286 99L345 63Q364 53 372 74Q389 114 384 168C432 288 342 307 250 307S68 288 116 168Z"/>
           </defs>
-          <ellipse cx="294" cy="425" rx="138" ry="15" fill="#65462d" opacity=".32" filter="url(#blur)"/>
-          <path d="M240 410Q354 394 391 427T510 450" stroke="#483f33" strokeWidth="5" fill="none"/>
-          <path d="M192 240H308L328 407C329 441 171 441 172 407Z" fill="url(#base)"/>
-          <ellipse cx="250" cy="261" rx="175" ry="29" fill="#a7300c"/>
-          <ellipse cx="250" cy="268" rx="148" ry="19" fill="#ffcd74"/>
-          <path d="M75 261C75 22 425 22 425 261Q250 305 75 261" fill="url(#shade)"/>
-          {Array.from({length:61},(_,i) => {
-            const t = Math.sin((i-30)*Math.PI/62);
-            return <path key={i} d={`M250 82 C${250+100*t} 82 ${250+175*t} 151 ${250+175*t} ${283-22*t*t}`} stroke="#842409" opacity=".26" strokeWidth="2" fill="none"/>;
-          })}
+          <ellipse cx="267" cy="417" rx="145" ry="16" fill="#754621" opacity=".32" filter="url(#blur)"/>
+          <path d="M320 383Q417 393 399 320" fill="none" stroke="#e4571a" strokeWidth="35" strokeLinecap="round"/>
+          <ellipse cx="250" cy="337" rx="106" ry="86" fill="url(#orange)"/>
+          <ellipse cx="250" cy="357" rx="65" ry="59" fill="url(#cream)"/>
+          {[181,319].map(x => <ellipse key={x} cx={x} cy="399" rx="42" ry="28" fill="url(#cream)"/>)}
+          <ellipse cx="250" cy="302" rx="90" ry="14" fill="#862800" opacity=".35" filter="url(#blur)"/>
+          <use href="#head" fill="url(#orange)"/>
+          <use href="#head" fill="url(#layers)"/>
+          {[0,1].map(side => <g key={side} transform={side ? 'translate(500 0) scale(-1 1)' : undefined}>
+            <path d="M139 142Q136 115 146 87L186 112Q157 122 139 142" fill="#cf491b"/>
+            <ellipse cx="183" cy="209" rx="12" ry="16" fill="#322016"/>
+            <circle cx="180" cy="203" r="3.6" fill="#fff"/>
+            <ellipse cx="153" cy="235" rx="16" ry="8" fill="#f04424" opacity=".65"/>
+            <ellipse cx="232" cy="244" rx="29" ry="23" fill="#fff1d4"/>
+            <path d="M250 236q0 17-16 13" fill="none" stroke="#492719" strokeWidth="4" strokeLinecap="round"/>
+          </g>)}
+          <path d="M240 232Q236 224 250 225Q264 224 260 232L254 238Q250 242 246 238Z" fill="#39241a"/>
         </svg>
-        <figcaption>01 &nbsp; / &nbsp; TABLE LAMP</figcaption>
+        <figcaption>01 &nbsp; / &nbsp; MINI FIGURE</figcaption>
       </figure>
     </section>
     <footer>© MakerShop <span>DESIGNED &amp; MADE IN KOREA</span></footer>
