@@ -17,7 +17,7 @@ export default function Home() {
     <section>
       <article><b>MAKERSHOP &nbsp; / &nbsp; VOL. 01</b>
         <h1>책상 위의<br/>작은 친구들<span>.</span></h1>
-        <p>3D 프린터로 직접 출력한 미니 피규어.<br/>{message}</p>
+        <p>{message}</p>
       </article>
       <figure>
         <svg viewBox="0 0 500 500" role="img" aria-label="크림색 배와 동그란 발을 가진 주황색 고양이 미니 피규어">
