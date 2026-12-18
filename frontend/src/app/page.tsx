@@ -1,5 +1,6 @@
 'use client';
 
+import { AccountLink } from './account';
 import { useEffect, useState } from 'react';
 
 export default function Home() {
@@ -13,7 +14,7 @@ export default function Home() {
   return <main>
     <header><strong><svg viewBox="0 0 40 36" aria-hidden="true">
       <path d="M2 34V3l18 14L38 3v31H28V22l-8 6-8-6v12Z" fill="#ed501d"/>
-    </svg>MakerShop</strong><small>COMING SOON</small></header>
+    </svg>MakerShop</strong><div className="home-tools"><small>COMING SOON</small><AccountLink/></div></header>
     <section>
       <article><b>MAKERSHOP &nbsp; / &nbsp; VOL. 01</b>
         <h1>책상 위의<br/>작은 친구들<span>.</span></h1>
@@ -55,6 +56,6 @@ export default function Home() {
         <figcaption>01 &nbsp; / &nbsp; MINI FIGURE</figcaption>
       </figure>
     </section>
-    <footer>© MakerShop <a href="/docs">프로젝트 문서 ↗</a><span>DESIGNED &amp; MADE IN KOREA</span></footer>
+    <footer>© MakerShop <a href="/docs">프로젝트 문서 ↗</a><a href="/policies">이용약관 · 개인정보</a></footer>
   </main>;
 }

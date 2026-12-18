@@ -1,5 +1,5 @@
 {
-  "revision": "ba2dcd75763a99b7b7ad3269f30842fa8719af1e",
+  "revision": "8d5738e0a17bea4a30a2d54ce5932b2ed14dcaa8",
   "graph": [
     {
       "name": "api",
@@ -19,10 +19,158 @@
     }
   ],
   "pages": [
+    "/admin/audit",
+    "/admin/login",
+    "/admin",
+    "/login",
+    "/my/profile",
+    "/policies",
+    "/reset",
+    "/signup",
     "/docs",
     "/"
   ],
   "schema": [
+    {
+      "tableName": "audit_log",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "audit_log",
+      "field": "member_id",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "audit_log",
+      "field": "action",
+      "dataType": "varchar(48)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "audit_log",
+      "field": "occurred_at",
+      "dataType": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "email",
+      "dataType": "varchar(254)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "password_hash",
+      "dataType": "varchar(100)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "nickname",
+      "dataType": "varchar(40)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "role",
+      "dataType": "enum('MEMBER','ADMIN')",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "session_version",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "verified_at",
+      "dataType": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "policy_version",
+      "dataType": "varchar(24)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "agreed_at",
+      "dataType": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "created_at",
+      "dataType": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
     {
       "tableName": "store_settings",
       "field": "id",
@@ -107,9 +255,32 @@
         "backend/build.gradle"
       ],
       "verified": true
+    },
+    {
+      "id": "005",
+      "title": "서버 세션에서 자격 증명 버전과 권한을 확인한다",
+      "context": "비밀번호 재설정과 탈퇴 직후에 다른 브라우저의 기존 로그인도 무효화해야 한다.",
+      "decision": "세션에는 회원 번호와 인증 버전을 보관한다. 요청마다 DB에서 권한과 버전을 확인하고 인증 완료 시 세션을 교체한다. 관리자 로그인에는 이메일 일회용 코드도 요구한다.",
+      "tradeoff": "기존 접근을 즉시 차단하지만 로그인한 요청마다 조회가 추가된다. 단일 서버를 재시작하면 다시 로그인해야 한다.",
+      "sources": [
+        "backend/src/main/java/com/makerju/makershop/SecurityConfig.java",
+        "backend/src/main/java/com/makerju/makershop/MemberMapper.java",
+        "backend/src/main/java/com/makerju/makershop/AccountController.java"
+      ],
+      "verified": true
     }
   ],
   "history": [
+    {
+      "sha": "8d5738e0a17bea4a30a2d54ce5932b2ed14dcaa8",
+      "date": "2026-12-18",
+      "title": "Generate and publish MakerShop architecture, ADR, OpenAPI and schema docs with each build",
+      "counts": [
+        8,
+        7,
+        0
+      ]
+    },
     {
       "sha": "ba2dcd75763a99b7b7ad3269f30842fa8719af1e",
       "date": "2026-12-18",

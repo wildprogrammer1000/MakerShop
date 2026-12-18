@@ -1,0 +1,20 @@
+CREATE TABLE member (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    email VARCHAR(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL UNIQUE,
+    password_hash VARCHAR(100) NOT NULL,
+    nickname VARCHAR(40) NOT NULL,
+    role ENUM('MEMBER','ADMIN') NOT NULL DEFAULT 'MEMBER',
+    session_version BIGINT NOT NULL DEFAULT 1,
+    verified_at DATETIME NULL,
+    policy_version VARCHAR(24),
+    agreed_at DATETIME,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE audit_log (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    member_id BIGINT NULL,
+    action VARCHAR(48) NOT NULL,
+    occurred_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (member_id) REFERENCES member(id) ON DELETE SET NULL
+);

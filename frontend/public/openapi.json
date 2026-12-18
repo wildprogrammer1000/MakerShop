@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MakerShop API",
-    "version": "ba2dcd7"
+    "version": "8d5738e"
   },
   "servers": [
     {
@@ -10,6 +10,286 @@
     }
   ],
   "paths": {
+    "/api/me/password": {
+      "post": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "현재 비밀번호 확인 후 변경 및 전체 세션 종료",
+        "operationId": "change",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Change"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/auth/signup": {
+      "post": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "이메일 인증 및 필수 약관 동의 후 가입",
+        "operationId": "signup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/signup/code": {
+      "post": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "가입 인증번호 요청",
+        "operationId": "signupCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Address"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/auth/reset": {
+      "post": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "회원 비밀번호 재설정 및 기존 세션 무효화",
+        "operationId": "reset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/auth/reset/code": {
+      "post": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "회원 비밀번호 재설정 인증번호 요청",
+        "operationId": "resetCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Address"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "현재 세션 종료",
+        "operationId": "logout",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "회원 로그인",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/admin/verify": {
+      "post": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "관리자 일회용 인증번호 검증",
+        "operationId": "adminVerify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Code"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/admin/code": {
+      "post": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "관리자 비밀번호 확인 및 추가 인증 요청",
+        "operationId": "adminCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "delete": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "회원 탈퇴 및 계정 삭제",
+        "operationId": "withdraw",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Secret"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "내 닉네임 변경",
+        "operationId": "edit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Profile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/store": {
       "get": {
         "tags": [
@@ -31,10 +311,214 @@
           }
         }
       }
+    },
+    "/api/auth/session": {
+      "get": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "현재 로그인 상태와 CSRF 토큰 조회",
+        "description": "변경 요청은 X-CSRF-TOKEN 헤더로 전송합니다. 로그인·로그아웃 후 다시 조회하세요.",
+        "operationId": "session",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/dashboard": {
+      "get": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "관리자 대시보드 회원 수 조회",
+        "operationId": "dashboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/audit": {
+      "get": {
+        "tags": [
+          "account-controller"
+        ],
+        "summary": "최근 계정 및 관리자 활동 100건 조회",
+        "operationId": "audit",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Event"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Change": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "current",
+          "password"
+        ]
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "minLength": 0,
+            "pattern": "[!-~]+"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "Code": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "[0-9]{8}"
+          }
+        },
+        "required": [
+          "account",
+          "code"
+        ]
+      },
+      "Registration": {
+        "type": "object",
+        "properties": {
+          "proof": {
+            "$ref": "#/components/schemas/Code"
+          },
+          "nickname": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1
+          },
+          "terms": {
+            "type": "boolean"
+          },
+          "privacy": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nickname",
+          "password",
+          "proof"
+        ]
+      },
+      "Account": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "Reset": {
+        "type": "object",
+        "properties": {
+          "proof": {
+            "$ref": "#/components/schemas/Code"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "password",
+          "proof"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "account",
+          "password"
+        ]
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "nickname"
+        ]
+      },
       "Store": {
         "type": "object",
         "properties": {
@@ -49,6 +533,58 @@
             "example": "첫 컬렉션을 준비하고 있어요."
           }
         }
+      },
+      "SessionInfo": {
+        "type": "object",
+        "properties": {
+          "csrf": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Account"
+          }
+        }
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "actor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "action": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        }
+      },
+      "Secret": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "password"
+        ]
       }
     }
   }

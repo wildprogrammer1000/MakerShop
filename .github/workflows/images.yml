@@ -32,6 +32,11 @@ jobs:
             curl -fsS --retry 18 --retry-all-errors --retry-delay 3 http://127.0.0.1:13300/api/store | jq -e 'type == "object"'
           fi
           curl -fsS http://127.0.0.1:13300/ | grep MakerShop >/dev/null
+          for page in login signup reset my/profile admin admin/login admin/audit policies; do
+            curl -fsS "http://127.0.0.1:13300/$page" | grep MakerShop >/dev/null
+          done
+          curl -fsS http://127.0.0.1:13300/api/auth/session | jq -e '.user == null and (.csrf | length > 0)'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:13300/api/admin/dashboard)" = 401
           curl -fsS http://127.0.0.1:13300/docs | grep "$TAG" >/dev/null
           curl -fsS http://127.0.0.1:13300/openapi.json | jq -e --arg tag "$TAG" '.info.version == $tag[0:7] and (.paths | type == "object")'
       - if: failure()

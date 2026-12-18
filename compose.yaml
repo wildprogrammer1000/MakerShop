@@ -25,6 +25,14 @@ services:
     environment:
       DB_PASSWORD: ${DB_PASSWORD:?}
       ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SSL: ${SMTP_SSL:-true}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@makershop.seungjuh.com}
     ports: ["127.0.0.1:14200:8080"]
     depends_on:
       db:

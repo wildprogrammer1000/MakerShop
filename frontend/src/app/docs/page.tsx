@@ -87,6 +87,9 @@ export default function Docs() {
         </section>
         <section id="api">
           <h2>03　API 설계서</h2>
+          <p>GET /api/auth/session에서 받은 csrf 값을 변경 요청의 X-CSRF-TOKEN 헤더에 넣습니다.
+            인증 전후로 세션이 교체됩니다. /api/me는 로그인, /api/admin은 관리자 추가 인증이 필요합니다.
+            400은 입력 오류, 401은 인증 필요, 403은 권한 또는 CSRF 오류, 429는 요청 제한입니다.</p>
           <a className="source" href="/openapi.json" download>OpenAPI {spec.openapi} · JSON 다운로드 ↓</a>
           {operations.map(({path,method,op,shared}) => <div className="endpoint" key={method+path}>
             <h3><mark>{method.toUpperCase()}</mark> <code>{path}</code>　{op.summary || op.operationId}</h3>
