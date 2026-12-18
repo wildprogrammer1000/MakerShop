@@ -1,0 +1,31 @@
+name: Verify and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+env:
+  TAG: ${{ github.sha }}
+  DB_PASSWORD: test-only
+  ROOT_PASSWORD: root-test-only
+  ADMIN_EMAIL: admin@example.org
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      - run: |
+          docker compose up -d --no-build --pull missing
+          curl -fsS --retry 18 --retry-all-errors --retry-delay 3 http://127.0.0.1:13300/api/store | jq -e '.name == "MakerShop"'
+          curl -fsS http://127.0.0.1:13300/ | grep -q MakerShop
+      - if: failure()
+        run: docker compose logs --tail 100
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker compose push api web

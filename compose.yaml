@@ -1,0 +1,39 @@
+name: makershop
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    mem_limit: 192m
+    command: ["--innodb-buffer-pool-size=32M","--key-buffer-size=4M","--max-connections=15","--performance-schema=OFF","--aria-pagecache-buffer-size=8M","--table-open-cache=128"]
+    environment:
+      MARIADB_DATABASE: makershop
+      MARIADB_USER: makershop
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${ROOT_PASSWORD:?}
+    volumes:
+      - data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  api:
+    image: ghcr.io/wildprogrammer1000/makershop-api:${TAG:-latest}
+    build: backend
+    restart: unless-stopped
+    mem_limit: 288m
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+    ports: ["127.0.0.1:14200:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    image: ghcr.io/wildprogrammer1000/makershop-web:${TAG:-latest}
+    build: frontend
+    restart: unless-stopped
+    mem_limit: 32m
+    ports: ["127.0.0.1:13300:80"]
+volumes:
+  data:
