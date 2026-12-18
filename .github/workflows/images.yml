@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: docker compose build
+      - uses: actions/checkout@v6
+      - run: docker compose build --provenance=false
       - run: |
           docker compose up -d --no-build --pull missing
           curl -fsS --retry 18 --retry-all-errors --retry-delay 3 http://127.0.0.1:13300/api/store | jq -e '.name == "MakerShop"'
@@ -28,4 +28,7 @@ jobs:
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker compose push api web
+          for service in api web; do
+            image="ghcr.io/wildprogrammer1000/makershop-$service:$TAG"
+            docker push "$image" || { sleep 5; docker push "$image"; }
+          done
