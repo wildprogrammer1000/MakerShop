@@ -32,6 +32,7 @@ services:
   web:
     image: ghcr.io/wildprogrammer1000/makershop-web:${TAG:-latest}
     build: frontend
+    depends_on: [api]
     restart: unless-stopped
     mem_limit: 32m
     ports: ["127.0.0.1:13300:80"]
