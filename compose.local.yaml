@@ -1,0 +1,23 @@
+name: makershop-local
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: makershop
+      MARIADB_USER: makershop
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${ROOT_PASSWORD:?}
+    ports: ["127.0.0.1:13306:3306"]
+    volumes: ["data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:18025:8025"
+      - "127.0.0.1:11025:1025"
+volumes:
+  data:
