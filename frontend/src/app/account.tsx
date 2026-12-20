@@ -2,11 +2,16 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import './account.css';
+import Catalog, {catalogTitles, type CatalogMode, type Data} from './admin/catalog';
+
+import Orders from './orders';
+import StoreSettings from './admin/store-settings';
+import { AdminShell, Overview, Activity } from './admin/workspace';
 
 type User = {email:string; nickname:string; role:'MEMBER'|'ADMIN'};
 type Session = {csrf:string; user: User|null};
-type EventRow = {id:number; actor:number|null; action:string; time:string};
-type Mode = 'login'|'signup'|'reset'|'admin'|'profile'|'dashboard'|'audit';
+export type EventRow = {id:number; actor:number|null; action:string; time:string};
+type Mode = CatalogMode|'orders'|'order'|'display'|'settings'|'login'|'signup'|'reset'|'admin'|'profile'|'dashboard'|'audit';
 
 async function get<T>(path:string): Promise<T> {
   const r = await fetch('/api/'+path, {cache:'no-store'});
@@ -14,11 +19,17 @@ async function get<T>(path:string): Promise<T> {
   return r.json();
 }
 
+class RateLimit extends Error {
+  constructor(message:string, readonly seconds:number) { super(message); }
+}
+
 async function write(path:string, data:object, method='POST') {
   const {csrf} = await get<Session>('auth/session');
   const r = await fetch('/api/'+path, {method, headers:{'X-CSRF-TOKEN':csrf,'Content-Type':'application/json'},body:JSON.stringify(data)});
   if (!r.ok) {
     const result = await r.json().catch(()=>null);
+    const seconds=Number(r.headers.get('Retry-After') || result?.retryAfter);
+    if (r.status===429 && seconds>0) throw new RateLimit(result?.message || '요청이 많아요.',seconds);
     throw Error(result?.message || (r.status===429 ? '요청이 많아요. 잠시 후 다시 시도해 주세요.' :
       r.status===403 || r.status===401 ? '인증이 만료됐어요. 다시 로그인해 주세요.' : '요청을 완료하지 못했어요. 다시 시도해 주세요.'));
   }
@@ -26,7 +37,7 @@ async function write(path:string, data:object, method='POST') {
 
 function destination(admin:boolean) {
   const next = new URLSearchParams(location.search).get('next') || '';
-  const allowed = admin ? ['/admin','/admin/audit','/my/profile'] : ['/','/my/profile','/docs'];
+  const allowed = admin ? ['/admin','/admin/orders','/admin/display','/admin/settings','/admin/audit','/my/profile',...Object.keys(catalogTitles).map(k=>'/admin/'+k)] : ['/','/checkout','/my/orders','/my/addresses','/my/profile','/docs','/cart','/products','/search'];
   return allowed.includes(next) ? next : admin ? '/admin' : '/my/profile';
 }
 
@@ -48,9 +59,12 @@ function NewPassword() {
   return <><Password fresh label="새 비밀번호"/><Password fresh name="repeat" label="비밀번호 확인"/></>;
 }
 
-const headings = {login:'로그인',signup:'회원가입',reset:'비밀번호 찾기',admin:'관리자 로그인',
+const headings = {orders:'주문 관리',order:'주문 상세',...catalogTitles,display:'진열 관리',settings:'배송비 설정',login:'로그인',signup:'회원가입',reset:'비밀번호 찾기',admin:'관리자 로그인',
   profile:'내 계정',dashboard:'운영 대시보드',audit:'활동 기록'};
 const actions:Record<string,string> = {
+  DISPLAY_UPDATED:'홈 진열 변경', SHIPPING_UPDATED:'배송비 변경',
+  PRODUCT_CREATED:'상품 등록', PRODUCT_DRAFT:'상품 임시저장', PRODUCT_ACTIVE:'상품 판매 설정', PRODUCT_STOPPED:'상품 판매 중지',
+  CATEGORY_CREATED:'카테고리 등록', CATEGORY_UPDATED:'카테고리 수정', CATEGORY_DELETED:'카테고리 삭제', STOCK_ADJUSTED:'재고 조정',
   ADMIN_CREATED:'관리자 생성', ADMIN_LOGIN:'관리자 로그인', ADMIN_LOGOUT:'관리자 로그아웃',
   ADMIN_LOGIN_FAILED:'관리자 로그인 실패', ADMIN_CODE_FAILED:'추가 인증 실패', ADMIN_CODE_SENT:'추가 인증번호 발송',
   MEMBER_LOGIN:'회원 로그인', MEMBER_LOGOUT:'회원 로그아웃', MEMBER_WITHDRAWN:'회원 탈퇴',
@@ -64,11 +78,19 @@ export default function AccountPage({mode}:{mode:Mode}) {
   const [error,setError] = useState('');
   const [notice,setNotice] = useState('');
   const [user,setUser] = useState<User|null>(null);
-  const [count,setCount] = useState<number|null>(null);
+  const [summary,setSummary] = useState<{members:number;data:Data}>();
   const [events,setEvents] = useState<EventRow[]>([]);
+  const [deadline,setDeadline] = useState(0);
   const [wait,setWait] = useState(0);
+  const [limit,setLimit] = useState('');
+  function countdown(seconds:number,message='') {
+    setDeadline(Date.now()+seconds*1000);
+    setWait(seconds);
+    setLimit(message);
+  }
   const admin = mode==='admin';
-  const staff = mode==='dashboard'||mode==='audit';
+  const catalog = mode in catalogTitles;
+  const staff = mode==='orders'||mode==='order'||mode==='display'||mode==='settings'||catalog||mode==='dashboard'||mode==='audit';
   const restricted = staff || mode==='profile';
   const signup = mode==='signup';
   const reset = mode==='reset';
@@ -91,8 +113,12 @@ export default function AccountPage({mode}:{mode:Mode}) {
         return;
       }
       setUser(s.user);
-      if (mode==='dashboard') setCount((await get<{members:number}>('admin/dashboard')).members);
-      if (mode==='audit') setEvents(await get<EventRow[]>('admin/audit'));
+      if (mode==='dashboard' || mode==='audit') {
+        const audit = get<EventRow[]>('admin/audit').then(setEvents);
+        const stats = mode==='dashboard' && Promise.all([get<{members:number}>('admin/dashboard'), get<Data>('admin/catalog')])
+          .then(([{members},data])=>setSummary({members,data}));
+        await Promise.all([audit,stats]);
+      }
     }).catch(e=>setError(e.message));
     const restore = (e:PageTransitionEvent)=>{if (e.persisted) location.reload();};
     window.addEventListener('pageshow',restore);
@@ -100,15 +126,19 @@ export default function AccountPage({mode}:{mode:Mode}) {
   },[admin,mode,restricted,staff]);
 
   useEffect(()=>{
-    if (wait<=0) return;
-    const timer=setTimeout(()=>setWait(wait-1),1000);
-    return ()=>clearTimeout(timer);
-  },[wait]);
+    if (!deadline) return;
+    const timer=setInterval(()=>{
+      const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+      setWait(left);
+      if (!left) {setDeadline(0);setLimit('');}
+    },500);
+    return ()=>clearInterval(timer);
+  },[deadline]);
 
   async function run(task:()=>Promise<void>) {
     if (busy) return;
     setError(''); setNotice(''); setBusy(true);
-    try {await task();} catch(e) {setError(e instanceof TypeError?'연결을 확인하고 다시 시도해 주세요.':(e as Error).message);}
+    try {await task();} catch(e) {if(e instanceof RateLimit) countdown(e.seconds,e.message); else setError(e instanceof TypeError?'연결을 확인하고 다시 시도해 주세요.':(e as Error).message);}
     finally {setBusy(false);}
   }
 
@@ -136,7 +166,7 @@ export default function AccountPage({mode}:{mode:Mode}) {
         location.replace('/login?status=closed');
       } else if (codeFlow && !sent) {
         await write('auth/'+mode+'/code',admin?{account,password}:account);
-        setSent(true);setWait(60);
+        setSent(true);countdown(60);
       } else if (reset) {
         await write('auth/reset',{proof,password});
         location.replace('/login?status=changed');
@@ -149,21 +179,15 @@ export default function AccountPage({mode}:{mode:Mode}) {
     });
   }
 
-  return <main className={'account '+(staff?'staff':'')}>
-    <header><a className="brand" href="/">MakerShop<span>.</span></a>
-      {user ? <button className="plain" onClick={()=>run(async()=>{await write('auth/logout',{});location.replace('/');})} disabled={busy}>로그아웃</button>
-        : <a href="/">쇼핑몰로 돌아가기 ↗</a>}</header>
-    <div className="account-wrap">
-      <b>{admin||staff?'MAKERSHOP　/　ADMIN':'MAKERSHOP　/　ACCOUNT'}</b>
-      <h1>{headings[mode]}<span>.</span></h1>
-      {user && <p>{user.nickname} · {user.email}</p>}
-      {user?.role==='ADMIN' && <nav><a href="/admin">대시보드</a><a href="/admin/audit">활동 기록</a><a href="/my/profile">내 계정</a></nav>}
+  const logout = ()=>run(async()=>{await write('auth/logout',{});location.replace('/');});
+  const content = <>
+      {limit && wait>0 && <p role="alert">{limit} {wait>=60?Math.floor(wait/60)+'분 ':''}{wait%60}초 후 다시 시도해 주세요.</p>}
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {restricted && !user && !error && <p>로그인 상태 확인 중…</p>}
       {!restricted && <>
         <form onSubmit={submit}>
-          <label>이메일<input name="email" type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)}
+          <label>이메일<input name="email" type="email" autoComplete="username" value={email} onChange={e=>{setEmail(e.target.value);countdown(0);}}
             readOnly={sent} required maxLength={254} placeholder="name@example.com"/></label>
           {!sent && (admin||mode==='login') && <Password/>}
           {sent && <>
@@ -178,10 +202,11 @@ export default function AccountPage({mode}:{mode:Mode}) {
           </>}
           <button disabled={busy||(!sent && wait>0)}>{busy?'처리 중…':!sent&&wait>0?wait+'초 후 다시 요청':codeFlow&&!sent?'인증번호 받기':signup?'가입하고 시작하기':reset?'비밀번호 재설정':admin?'인증하고 로그인':'로그인'}</button>
         </form>
-        <nav>{mode==='login'?<><a href={'/signup'+back}>회원가입</a><a href="/reset">비밀번호 찾기</a></>:
+        <nav>{mode==='login'?<><a href={'/signup'+back}>회원가입</a><a href="/guest-order">비회원 주문 조회</a><a href="/reset">비밀번호 찾기</a></>:
           <a href={'/login'+(admin?'':back)}>회원 로그인</a>}</nav>
       </>}
       {user && mode==='profile' && <>
+        {user.role==='MEMBER' && <nav><a href="/my/orders">주문 내역</a><a href="/my/addresses">배송지 관리</a></nav>}
         <form name="nickname" onSubmit={submit}><label>닉네임<input name="nickname" defaultValue={user.nickname} maxLength={40} required/></label>
           <button disabled={busy}>닉네임 저장</button></form>
         <details><summary>비밀번호 변경</summary><form name="change" onSubmit={submit}><Password name="current" label="현재 비밀번호"/><NewPassword/>
@@ -190,15 +215,30 @@ export default function AccountPage({mode}:{mode:Mode}) {
           <p>탈퇴하면 이메일과 닉네임 등 계정 정보가 삭제됩니다.</p><Password/><button disabled={busy}>회원 탈퇴</button>
         </form></details>}
       </>}
-      {user && mode==='dashboard' && <div className="metrics">
-        <div><span>가입 회원</span><strong>{count??'—'}명</strong></div>
-        <div><span>매장 상태</span><strong>오픈 준비 중</strong></div>
-        <a href="/admin/audit">보안 · 운영<strong>활동 기록 보기 ↗</strong></a>
-      </div>}
-      {user && mode==='audit' && <><p>최근 100건 · 한국 시간</p>
-        {events.map(row=><div className="log-row" key={row.id}>
-          <span>{actions[row.action]||row.action}</span><span>{row.actor?'계정 #'+row.actor:'—'}</span>
-          <time>{new Date(row.time).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</time></div>)}</>}
+  </>;
+
+  if (staff || (mode==='profile' && user?.role==='ADMIN')) {
+    if (!user) return <main className="account"><div className="account-wrap">{content}</div></main>;
+    return <AdminShell mode={mode} title={headings[mode]} user={user} logout={logout} busy={busy}>
+      {content}
+      {(mode==='display'||mode==='settings') && <StoreSettings mode={mode}/>}
+      {(mode==='orders'||mode==='order') && <Orders mode={mode} user={user} admin/>}
+      {catalog && <Catalog mode={mode as CatalogMode}/>}
+      {mode==='dashboard' && (summary ? <Overview {...summary} events={events} actions={actions}/> :
+        !error && <p>운영 현황을 불러오는 중…</p>)}
+      {mode==='audit' && <Activity events={events} actions={actions}/>}
+    </AdminShell>;
+  }
+
+  return <main className="account">
+    <header><a className="brand" href="/">MakerShop<span>.</span></a>
+      {user ? <button className="plain" onClick={logout} disabled={busy}>로그아웃</button>
+        : <a href="/">쇼핑몰로 돌아가기 ↗</a>}</header>
+    <div className="account-wrap">
+      <b>{admin?'MAKERSHOP　/　ADMIN':'MAKERSHOP　/　ACCOUNT'}</b>
+      <h1>{headings[mode]}<span>.</span></h1>
+      {user && <p>{user.nickname} · {user.email}</p>}
+      {content}
     </div>
     <footer>© MakerShop<a href="/policies">이용약관 · 개인정보 처리방침</a></footer>
   </main>;

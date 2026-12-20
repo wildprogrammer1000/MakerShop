@@ -37,14 +37,16 @@ class AccountController {
     record Dashboard(long members) {}
 
     private final MemberMapper db;
+    private final CartService carts;
     private final BCryptPasswordEncoder encoder;
     private final ChallengeService challenges;
     private final String admin;
     private final String dummy;
 
-    AccountController(MemberMapper db, BCryptPasswordEncoder encoder, ChallengeService challenges,
+    AccountController(MemberMapper db, CartService carts, BCryptPasswordEncoder encoder, ChallengeService challenges,
                       @Value("${makershop.admin-email}") String admin) {
         this.db = db;
+        this.carts = carts;
         this.encoder = encoder;
         this.challenges = challenges;
         this.admin = admin;
@@ -53,6 +55,12 @@ class AccountController {
 
     static ResponseStatusException error(int status, String message) {
         return new ResponseStatusException(HttpStatusCode.valueOf(status), message);
+    }
+
+    @ExceptionHandler(ChallengeService.Limited.class)
+    ResponseEntity<Map<String,Object>> limited(ChallengeService.Limited e) {
+        return ResponseEntity.status(429).header("Retry-After",Long.toString(e.seconds))
+            .body(Map.of("message",e.getMessage(),"retryAfter",e.seconds));
     }
 
     @ExceptionHandler(ResponseStatusException.class)
@@ -80,6 +88,7 @@ class AccountController {
     }
 
     private Account start(HttpServletRequest req, Member user) {
+        carts.merge(req.getSession(),user);
         req.getSession().invalidate();
         req.getSession(true).setAttribute(SecurityConfig.KEY, new SecurityConfig.Identity(user.id(),user.version()));
         db.audit(user.id(), user.role()+"_LOGIN");
@@ -101,7 +110,8 @@ class AccountController {
 
     @PostMapping("/auth/signup")
     @Operation(summary="이메일 인증 및 필수 약관 동의 후 가입")
-    Account signup(@Valid @RequestBody Registration body, HttpServletRequest req) {
+    @org.springframework.transaction.annotation.Transactional
+    public Account signup(@Valid @RequestBody Registration body, HttpServletRequest req) {
         var proof = body.proof();
         String email = proof.account().email();
         validatePassword(body.password());

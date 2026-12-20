@@ -59,7 +59,7 @@ class SecurityConfig {
             .requestCache(c -> c.disable())
             .addFilterBefore(sessionFilter, AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/api/store", "/api/auth/**", "/v3/api-docs", "/error").permitAll()
+                .requestMatchers("/api/store", "/api/shop/**", "/api/cart", "/api/cart/**", "/api/auth/**", "/v3/api-docs", "/error").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/me", "/api/me/**").authenticated()
                 .anyRequest().denyAll())

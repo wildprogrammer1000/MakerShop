@@ -65,6 +65,17 @@ export default function Docs() {
             <div>브라우저</div><i>→</i><div>HTTPS · Nginx</div><i>→</i>
             <div className="branches"><div>화면　→　정적 웹</div><div>/api/　→　Spring Boot　→　MyBatis　→　MariaDB</div></div>
           </div>
+          <h3>상품과 옵션별 재고</h3>
+          <div className="flow"><div>카테고리</div><i>→</i><div>상품 · 시리즈</div><i>→</i><div>SKU별 수량</div><i>→</i><div>입출고 원장</div></div>
+          <p>관리자 미리보기는 비공개입니다. 상품 등록·수정 시 image에는 최대 1200px JPEG를 Base64 본문으로 보냅니다.
+            기존 옵션의 수량은 재고 조정 API에서만 변경합니다. revision이 일치하지 않으면 409로 거절합니다.</p>
+          <h3>탐색과 장바구니</h3>
+          <div className="flow"><div>판매 중인 상품</div><i>→</i><div>옵션 선택</div><i>→</i><div>세션 / 회원 장바구니</div><i>→</i><div>가격 · 재고 · 배송비 확인</div></div>
+          <p>로그인과 회원가입 시 동일 SKU의 수량을 합산합니다. 바로 구매는 장바구니를 바꾸지 않습니다. 금액 확인은 재고를 예약하거나 주문을 생성하지 않습니다.</p>
+          <h3>주문 및 재고 예약</h3>
+          <div className="flow"><div>주문서 · 배송지</div><i>→</i><div>요청 키 선점</div><i>→</i><div>가격 검증 · SKU 예약</div><i>→</i><div>결제 대기 → 15분 만료 · 예약 해제</div></div>
+          <p>회원 또는 비회원 세션별 Idempotency-Key를 사용합니다. 같은 키와 내용은 기존 주문번호를 반환하고 다른 내용은 409로 거절합니다. 옵션을 ID 순으로 잠그고 가격·배송비·판매 상태·가능 수량을 검증합니다. 한 항목이라도 실패하면 주문과 예약 전체를 롤백합니다.</p>
+          <p>판매 가능 수량은 실재고에서 예약 수량을 뺀 값입니다. 만료 작업은 15초 간격으로 결제 대기 주문만 전환합니다. 회원은 본인 주문만, 비회원은 주문 직후 또는 주문번호와 이메일 인증 후 10분간 해당 주문만 볼 수 있습니다. 실제 결제는 아직 지원하지 않습니다.</p>
           <h3>컨테이너 의존 관계</h3>
           <p>화살표는 왼쪽 서비스가 시작할 때 필요한 대상을 가리킵니다.</p>
           {docs.graph.map(node => <div className="edge" key={node.name}>
@@ -89,7 +100,7 @@ export default function Docs() {
           <h2>03　API 설계서</h2>
           <p>GET /api/auth/session에서 받은 csrf 값을 변경 요청의 X-CSRF-TOKEN 헤더에 넣습니다.
             인증 전후로 세션이 교체됩니다. /api/me는 로그인, /api/admin은 관리자 추가 인증이 필요합니다.
-            400은 입력 오류, 401은 인증 필요, 403은 권한 또는 CSRF 오류, 429는 요청 제한입니다.</p>
+            400은 입력 오류, 401은 인증 필요, 403은 권한 또는 CSRF 오류, 429는 요청 제한입니다. 인증 API가 돌려주는 Retry-After 헤더와 retryAfter 필드는 다시 요청할 수 있을 때까지 남은 초입니다.</p>
           <a className="source" href="/openapi.json" download>OpenAPI {spec.openapi} · JSON 다운로드 ↓</a>
           {operations.map(({path,method,op,shared}) => <div className="endpoint" key={method+path}>
             <h3><mark>{method.toUpperCase()}</mark> <code>{path}</code>　{op.summary || op.operationId}</h3>
