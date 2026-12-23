@@ -1,5 +1,5 @@
 {
-  "revision": "8d5738e0a17bea4a30a2d54ce5932b2ed14dcaa8",
+  "revision": "1013473fe175fef37e798c0f5d78f66095541d5b",
   "graph": [
     {
       "name": "api",
@@ -19,18 +19,125 @@
     }
   ],
   "pages": [
+    "/admin/categories",
+    "/admin/display",
+    "/admin/inventory",
+    "/admin/order",
+    "/admin/orders",
+    "/admin/product",
+    "/admin/products",
+    "/admin/settings",
+    "/cart",
+    "/checkout",
+    "/guest-order",
+    "/my/addresses",
+    "/my/orders",
+    "/order",
+    "/product",
+    "/products",
+    "/search",
     "/admin/audit",
     "/admin/login",
     "/admin",
+    "/docs",
     "/login",
     "/my/profile",
+    "/",
     "/policies",
     "/reset",
-    "/signup",
-    "/docs",
-    "/"
+    "/signup"
   ],
   "schema": [
+    {
+      "tableName": "address",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "address",
+      "field": "member_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "address",
+      "field": "recipient",
+      "dataType": "varchar(40)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "address",
+      "field": "phone",
+      "dataType": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "address",
+      "field": "postcode",
+      "dataType": "char(5)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "address",
+      "field": "street",
+      "dataType": "varchar(180)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "address",
+      "field": "detail",
+      "dataType": "varchar(120)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "address",
+      "field": "is_default",
+      "dataType": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "address",
+      "field": "default_owner",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "UNI",
+      "extra": "STORED GENERATED",
+      "parentTable": null,
+      "parentField": null
+    },
     {
       "tableName": "audit_log",
       "field": "id",
@@ -63,6 +170,216 @@
     },
     {
       "tableName": "audit_log",
+      "field": "occurred_at",
+      "dataType": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "banner",
+      "field": "id",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "banner",
+      "field": "title",
+      "dataType": "varchar(60)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "banner",
+      "field": "subtitle",
+      "dataType": "varchar(120)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "banner",
+      "field": "product_id",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "product",
+      "parentField": "id"
+    },
+    {
+      "tableName": "cart",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "cart",
+      "field": "member_id",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "UNI",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "cart",
+      "field": "guest_key",
+      "dataType": "char(36)",
+      "nullable": "YES",
+      "keyType": "UNI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "cart",
+      "field": "updated_at",
+      "dataType": "datetime",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "cart_item",
+      "field": "cart_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "cart",
+      "parentField": "id"
+    },
+    {
+      "tableName": "cart_item",
+      "field": "sku_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "sku",
+      "parentField": "id"
+    },
+    {
+      "tableName": "cart_item",
+      "field": "quantity",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "cart_item",
+      "field": "unit_price",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "category",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "category",
+      "field": "name",
+      "dataType": "varchar(60)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inventory_movement",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inventory_movement",
+      "field": "sku_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "sku",
+      "parentField": "id"
+    },
+    {
+      "tableName": "inventory_movement",
+      "field": "actor",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "inventory_movement",
+      "field": "previous_stock",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inventory_movement",
+      "field": "new_stock",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inventory_movement",
+      "field": "reason",
+      "dataType": "varchar(200)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inventory_movement",
       "field": "occurred_at",
       "dataType": "datetime",
       "nullable": "NO",
@@ -172,6 +489,486 @@
       "parentField": null
     },
     {
+      "tableName": "orders",
+      "field": "number",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "member_id",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "orders",
+      "field": "customer_scope",
+      "dataType": "varchar(70)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "request_key",
+      "dataType": "char(36)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "fingerprint",
+      "dataType": "char(64)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "buyer",
+      "dataType": "varchar(40)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "email",
+      "dataType": "varchar(254)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "recipient",
+      "dataType": "varchar(40)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "phone",
+      "dataType": "varchar(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "postcode",
+      "dataType": "char(5)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "street",
+      "dataType": "varchar(180)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "detail",
+      "dataType": "varchar(120)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "note",
+      "dataType": "varchar(200)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "subtotal",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "shipping",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "status",
+      "dataType": "enum('PENDING','EXPIRED')",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "created_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "expires_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "order_item",
+      "field": "order_number",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "orders",
+      "parentField": "number"
+    },
+    {
+      "tableName": "order_item",
+      "field": "sku_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "sku",
+      "parentField": "id"
+    },
+    {
+      "tableName": "order_item",
+      "field": "name",
+      "dataType": "varchar(120)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "order_item",
+      "field": "label",
+      "dataType": "varchar(80)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "order_item",
+      "field": "unit_price",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "order_item",
+      "field": "quantity",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "product",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "product",
+      "field": "name",
+      "dataType": "varchar(120)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "product",
+      "field": "category_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "category",
+      "parentField": "id"
+    },
+    {
+      "tableName": "product",
+      "field": "series",
+      "dataType": "varchar(80)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "product",
+      "field": "description",
+      "dataType": "text",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "product",
+      "field": "status",
+      "dataType": "enum('DRAFT','ACTIVE','STOPPED')",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "product",
+      "field": "version",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "product",
+      "field": "image",
+      "dataType": "mediumblob",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "product_display",
+      "field": "product_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "product",
+      "parentField": "id"
+    },
+    {
+      "tableName": "product_display",
+      "field": "position_no",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "shipping_policy",
+      "field": "id",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "shipping_policy",
+      "field": "fee",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "shipping_policy",
+      "field": "free_from",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "sku",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "sku",
+      "field": "product_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "product",
+      "parentField": "id"
+    },
+    {
+      "tableName": "sku",
+      "field": "code",
+      "dataType": "varchar(40)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "sku",
+      "field": "label",
+      "dataType": "varchar(80)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "sku",
+      "field": "price",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "sku",
+      "field": "stock",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "sku",
+      "field": "revision",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "sku",
+      "field": "reserved",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "stock_reservation",
+      "field": "order_number",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "order_item",
+      "parentField": "order_number"
+    },
+    {
+      "tableName": "stock_reservation",
+      "field": "sku_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "order_item",
+      "parentField": "sku_id"
+    },
+    {
+      "tableName": "stock_reservation",
+      "field": "released_at",
+      "dataType": "datetime(3)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
       "tableName": "store_settings",
       "field": "id",
       "dataType": "int(11)",
@@ -268,9 +1065,76 @@
         "backend/src/main/java/com/makerju/makershop/AccountController.java"
       ],
       "verified": true
+    },
+    {
+      "id": "006",
+      "title": "상품 편집과 옵션별 재고 조정을 분리한다",
+      "context": "관리자가 편집 중인 상품을 저장해도 그사이 처리된 입출고를 덮어쓰지 않아야 한다.",
+      "decision": "초기 입고 이후에는 SKU 행을 잠그고 revision을 비교한다. 수량과 변경 전후 원장, 작업자와 사유를 한 트랜잭션으로 저장한다.",
+      "tradeoff": "오래된 화면의 요청은 409 응답 후 다시 조회해야 한다. 상품 버전은 재고와 별도로 관리한다.",
+      "sources": [
+        "backend/src/main/java/com/makerju/makershop/CatalogMapper.java",
+        "backend/src/main/resources/db/migration/V3__catalog.sql"
+      ],
+      "verified": true
+    },
+    {
+      "id": "007",
+      "title": "비회원 장바구니를 로그인 시 트랜잭션으로 병합한다",
+      "context": "비회원이 고른 옵션이 로그인 과정에서 사라지거나 두 번 합쳐지지 않아야 한다.",
+      "decision": "서버 세션의 무작위 키로 비회원 장바구니를 찾고 행 잠금 후 SKU별 수량을 합산한다. 병합과 원본 삭제가 끝나면 세션을 교체한다. 금액은 서버가 다시 산정한다.",
+      "tradeoff": "비회원은 세션 만료 후 복구할 수 없다. 재고 초과분은 임의로 버리지 않고 고객이 다시 선택한다. 주문 확정과 재고 예약은 별도 단계다.",
+      "sources": [
+        "backend/src/main/java/com/makerju/makershop/CartService.java",
+        "backend/src/main/java/com/makerju/makershop/ShopMapper.java"
+      ],
+      "verified": true
+    },
+    {
+      "id": "008",
+      "title": "주문 중복 방지와 재고 예약을 하나의 DB 트랜잭션에서 처리한다",
+      "context": "마지막 옵션의 동시 구매, 응답 유실 후 재시도, 만료 작업 중복에도 실재고를 보존해야 한다.",
+      "decision": "회원 또는 비회원 세션과 요청 키의 유일성 및 요청 본문 해시로 재시도를 식별한다. SKU 순서대로 잠그고 조건부 UPDATE로 예약량만 증가한다. 주문 당시 가격과 배송지를 복사하고 만료 상태 전환에 성공한 트랜잭션만 예약을 해제한다.",
+      "tradeoff": "별도 분산 락 없이 동작하지만 인기 옵션은 DB에서 대기한다. 15분 경과 후 다음 만료 작업까지 해제가 지연될 수 있다. 비회원 키는 세션 안에서만 유효하다.",
+      "sources": [
+        "backend/src/main/resources/db/migration/V6__orders.sql",
+        "backend/src/main/java/com/makerju/makershop/OrderMapper.java",
+        "backend/src/main/java/com/makerju/makershop/OrderService.java"
+      ],
+      "verified": true
     }
   ],
   "history": [
+    {
+      "sha": "1013473fe175fef37e798c0f5d78f66095541d5b",
+      "date": "2026-12-19",
+      "title": "Merge pull request #1 from wildprogrammer1000/chore/local-dev-and-roadmap",
+      "counts": [
+        4,
+        1,
+        0
+      ]
+    },
+    {
+      "sha": "6341d1d07da71bb3793c738687ba7c3af9772456",
+      "date": "2026-12-18",
+      "title": "Accept passwords from eight characters across signup, reset and account settings",
+      "counts": [
+        0,
+        3,
+        0
+      ]
+    },
+    {
+      "sha": "4999b24c9a1317576c3d2510a97043ef08563484",
+      "date": "2026-12-18",
+      "title": "Implement member accounts and two-step administrator access with audit history",
+      "counts": [
+        16,
+        13,
+        0
+      ]
+    },
     {
       "sha": "8d5738e0a17bea4a30a2d54ce5932b2ed14dcaa8",
       "date": "2026-12-18",

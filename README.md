@@ -2,13 +2,27 @@
 
 [메이커샵](https://makershop.seungjuh.com) · 미니 피규어 쇼핑몰
 
-Phase 1 · [회원가입](https://makershop.seungjuh.com/signup), [로그인](https://makershop.seungjuh.com/login), 비밀번호 재설정, 내 계정 관리, 관리자 추가 인증과 활동 기록을 제공합니다. 주문·결제는 아직 지원하지 않습니다.
+Phase 4 (로컬) · 상품 탐색·검색·장바구니·배송비 계산, 관리자 상품·재고 관리, [회원가입](https://makershop.seungjuh.com/signup), [로그인](https://makershop.seungjuh.com/login), 비밀번호 재설정, 내 계정 관리, 관리자 추가 인증과 활동 기록을 제공합니다. 테스트 주문 및 재고 예약을 지원하며 실제 결제·배송은 제외합니다.
 
 - Next.js + TypeScript 정적 내보내기, Nginx
 - Java 21, Spring Boot, MyBatis, Flyway, MariaDB 11.4
 - GitHub Actions → GHCR → AWS Lightsail / Docker Compose
 
-## 로컬 실행
+## 로컬 개발
+
+Java 21, Node.js, Docker Compose 환경에서 `./scripts/local.sh`를 실행합니다. 최초 실행 시 로컬 전용 자격 증명이 자동 생성됩니다. 기존 계정의 비밀번호는 다시 설정되지 않습니다.
+
+- [관리자 로그인](http://127.0.0.1:3300/admin/login) → [Mailpit](http://127.0.0.1:18025) 인증 → [카테고리](http://127.0.0.1:3300/admin/categories) → [상품 등록](http://127.0.0.1:3300/admin/product)
+- [상품 목록](http://127.0.0.1:3300/admin/products)에서 시리즈 및 SKU 검색, 상품 미리보기와 판매 상태 변경
+- [재고 관리](http://127.0.0.1:3300/admin/inventory)에서 옵션별 입출고·품절·변경 이력 확인.
+- [진열 관리](http://127.0.0.1:3300/admin/display)에서 배너 문구·연결 상품과 추천 순서 설정, [배송비 설정](http://127.0.0.1:3300/admin/settings)에서 기본 요금과 무료 배송 기준 설정
+- [상품 목록](http://127.0.0.1:3300/products) → 상세 → [장바구니](http://127.0.0.1:3300/cart). 바로 구매 또는 선택 주문 → 주문서 → 결제 대기. 테스트 정보만 입력하세요. 실재고는 유지하며 15분 동안 예약 수량을 제외하고 판매합니다. 장바구니는 결제 전까지 보존합니다.
+- [배송지](http://127.0.0.1:3300/my/addresses) · [내 주문](http://127.0.0.1:3300/my/orders) · [비회원 조회](http://127.0.0.1:3300/guest-order) (주문번호 + Mailpit 인증) · [관리자 주문 검색](http://127.0.0.1:3300/admin/orders)
+- `./scripts/docs.sh`로 격리 DB에서 주문 API·권한·가격 변경·롤백, 동일 키 100회, 재고 10개에 100건 경쟁, 만료 재실행을 검증하고 API와 데이터 모델을 생성합니다.
+- 로컬 웹 실행 중 `./scripts/test-orders.sh`로 임시 MariaDB·Mailpit·Spring Boot에서 회원 및 비회원 주문, 이메일 인증과 배송지 변경을 PC·모바일로 검증합니다.
+- Chrome 및 로컬 서버 실행 후 frontend에서 `npm run test:admin-ui`, `npm run test:shop-ui`로 PC·모바일을 검사합니다. 고객 테스트는 재고가 있는 판매 상품 1개 이상이 필요하며 별도 비회원 세션에서 실행됩니다.
+
+## 컨테이너 실행
 
 Docker Compose가 설치된 환경에서 루트에 비공개 .env 파일을 만듭니다.
 DB_PASSWORD, ROOT_PASSWORD에 서로 다른 임의의 비밀번호를, ADMIN_EMAIL에 관리자 연락처를 설정합니다.
@@ -19,7 +33,7 @@ curl http://127.0.0.1:13300/api/store
 ```
 
 웹은 13300, API는 14200 포트를 루프백에만 바인딩합니다. DB는 내부 네트워크에서만 접근합니다.
-처음 시작할 때 Flyway가 매장 및 계정 테이블을 초기화합니다.
+처음 시작할 때 Flyway가 매장·계정·상품·재고·장바구니·진열·배송비 테이블을 초기화합니다.
 
 ### 인증 설정
 
@@ -66,3 +80,5 @@ Springdoc은 테스트 클래스패스에서만 실행됩니다. 공개 API의 �
 ./scripts/docs.sh
 cd frontend && npm ci && npm run build
 ```
+
+- [관리자 UI 가이드 및 버튼 대비 테스트](docs/admin-ui.md)

@@ -4,7 +4,7 @@
 .account .brand{font:bold 27px Arial,sans-serif;letter-spacing:-1.6px}
 .account .brand span{color:#ed501d}
 .account-wrap{width:min(100%,440px);margin:auto;padding:clamp(46px,8vh,96px) 0;overflow-wrap:anywhere}
-.staff .account-wrap{width:min(100%,860px)}
+
 .account h1{font-size:clamp(36px,5vw,50px);line-height:1.2;margin:16px 0 28px}
 .account h2{margin:40px 0 12px;letter-spacing:-.05em}
 .account p{font-size:16px;line-height:1.7;margin:6px 0;color:#625b51;word-break:keep-all}
@@ -20,15 +20,9 @@
 .account nav a,.account p a{text-decoration:underline;text-underline-offset:5px}
 .account [role]{margin:14px 0;padding:12px 16px;border-radius:10px;background:#e4ede0;color:#2f5435}
 .account [role=alert]{background:#ffeadc;color:#972906}
-.account details,.log-row{border-top:1px solid #ded9cc;padding:20px 0}
+.account details{border-top:1px solid #ded9cc;padding:20px 0}
 .account summary{cursor:pointer}
 .consent{justify-content:space-between;gap:3px}
 .consent label{display:flex;align-items:center;gap:8px;font-size:14px}
 .consent input{margin:0;width:17px;height:17px;accent-color:#d74912}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:42px}
-.metrics>*{padding:24px;background:#eeeae1;border-radius:16px}
-.metrics strong{display:block;margin-top:22px;font-size:23px}
-.metrics a{background:#ffdfcb}
-.log-row{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:12px;font-size:14px}
-.log-row time{color:#635e53;text-align:right}
-@media(max-width:600px){.home-tools small{display:none}.account .brand{font-size:22px}.account header a:not(.brand),footer a{font-size:12px}.log-row{grid-template-columns:1fr auto}.log-row time{grid-column:1/-1;text-align:left}footer{flex-wrap:wrap;gap:12px}}
+@media(max-width:600px){.home-tools small{display:none}.account .brand{font-size:22px}.account header a:not(.brand),footer a{font-size:12px}footer{flex-wrap:wrap;gap:12px}}
