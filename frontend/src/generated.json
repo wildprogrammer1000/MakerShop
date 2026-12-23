@@ -1,5 +1,5 @@
 {
-  "revision": "1013473fe175fef37e798c0f5d78f66095541d5b",
+  "revision": "ff2e76c28655536c46bab212dc816152aa35cb02",
   "graph": [
     {
       "name": "api",
@@ -19,33 +19,55 @@
     }
   ],
   "pages": [
+    "/admin/audit",
     "/admin/categories",
+    "/admin/claims",
+    "/admin/content",
     "/admin/display",
+    "/admin/inquiries",
     "/admin/inventory",
+    "/admin/login",
+    "/admin/members",
     "/admin/order",
     "/admin/orders",
+    "/admin",
+    "/admin/payments",
     "/admin/product",
     "/admin/products",
+    "/admin/promotions",
+    "/admin/reconciliation",
+    "/admin/reviews",
     "/admin/settings",
+    "/admin/shipments",
+    "/benefits",
     "/cart",
     "/checkout",
+    "/claim/detail",
+    "/claim",
+    "/delivery",
+    "/docs",
+    "/faq",
     "/guest-order",
+    "/inquiry",
+    "/login",
     "/my/addresses",
     "/my/orders",
+    "/my",
+    "/my/profile",
+    "/notices",
+    "/order/complete",
     "/order",
+    "/",
+    "/payment/result",
+    "/policies",
     "/product",
     "/products",
-    "/search",
-    "/admin/audit",
-    "/admin/login",
-    "/admin",
-    "/docs",
-    "/login",
-    "/my/profile",
-    "/",
-    "/policies",
     "/reset",
-    "/signup"
+    "/reviews",
+    "/search",
+    "/signup",
+    "/support",
+    "/wishlist"
   ],
   "schema": [
     {
@@ -219,6 +241,66 @@
       "parentField": "id"
     },
     {
+      "tableName": "bulletin",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "bulletin",
+      "field": "kind",
+      "dataType": "enum('NOTICE','FAQ')",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "bulletin",
+      "field": "title",
+      "dataType": "varchar(120)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "bulletin",
+      "field": "body",
+      "dataType": "text",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "bulletin",
+      "field": "published",
+      "dataType": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "bulletin",
+      "field": "updated_at",
+      "dataType": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
       "tableName": "cart",
       "field": "id",
       "dataType": "bigint(20)",
@@ -319,6 +401,366 @@
       "parentField": null
     },
     {
+      "tableName": "claim",
+      "field": "id",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "order_number",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "shipment",
+      "parentField": "order_number"
+    },
+    {
+      "tableName": "claim",
+      "field": "kind",
+      "dataType": "enum('RETURN','EXCHANGE')",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "state",
+      "dataType": "enum('REQUESTED','COLLECTING','INSPECTED','REFUNDING','REFUNDED','RESHIPPED','EXCHANGED','REJECTED','WITHDRAWN')",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "reason",
+      "dataType": "varchar(200)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "note",
+      "dataType": "varchar(200)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "carrier",
+      "dataType": "varchar(30)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "tracking",
+      "dataType": "varchar(32)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "replacement_carrier",
+      "dataType": "varchar(30)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "replacement_tracking",
+      "dataType": "varchar(32)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "amount",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "balance_before",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "actor",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "claim",
+      "field": "created_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "updated_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "next_check",
+      "dataType": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "point_credit",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "reward_debit",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim",
+      "field": "restore_coupon",
+      "dataType": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim_item",
+      "field": "claim_id",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "claim",
+      "parentField": "id"
+    },
+    {
+      "tableName": "claim_item",
+      "field": "sku_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "sku",
+      "parentField": "id"
+    },
+    {
+      "tableName": "claim_item",
+      "field": "quantity",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "claim_item",
+      "field": "replacement",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "sku",
+      "parentField": "id"
+    },
+    {
+      "tableName": "claim_item",
+      "field": "restock",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "coupon",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "coupon",
+      "field": "title",
+      "dataType": "varchar(80)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "coupon",
+      "field": "amount",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "coupon",
+      "field": "minimum",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "coupon",
+      "field": "expires",
+      "dataType": "date",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inquiry",
+      "field": "id",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inquiry",
+      "field": "order_number",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "orders",
+      "parentField": "number"
+    },
+    {
+      "tableName": "inquiry",
+      "field": "question",
+      "dataType": "varchar(1000)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inquiry",
+      "field": "answer",
+      "dataType": "varchar(1000)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inquiry",
+      "field": "created_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inquiry",
+      "field": "answered_at",
+      "dataType": "datetime",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "inquiry",
+      "field": "actor",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
       "tableName": "inventory_movement",
       "field": "id",
       "dataType": "bigint(20)",
@@ -387,6 +829,46 @@
       "extra": "",
       "parentTable": null,
       "parentField": null
+    },
+    {
+      "tableName": "issued_coupon",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "issued_coupon",
+      "field": "coupon_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "coupon",
+      "parentField": "id"
+    },
+    {
+      "tableName": "issued_coupon",
+      "field": "member_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "issued_coupon",
+      "field": "order_number",
+      "dataType": "char(32)",
+      "nullable": "YES",
+      "keyType": "UNI",
+      "extra": "",
+      "parentTable": "orders",
+      "parentField": "number"
     },
     {
       "tableName": "member",
@@ -484,6 +966,26 @@
       "dataType": "datetime",
       "nullable": "NO",
       "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "suspended",
+      "dataType": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "member",
+      "field": "google_subject",
+      "dataType": "varchar(255)",
+      "nullable": "YES",
+      "keyType": "UNI",
       "extra": "",
       "parentTable": null,
       "parentField": null
@@ -641,7 +1143,7 @@
     {
       "tableName": "orders",
       "field": "status",
-      "dataType": "enum('PENDING','EXPIRED')",
+      "dataType": "enum('PENDING','EXPIRED','VERIFYING','PAID','FAILED','REFUNDING','CANCELED')",
       "nullable": "NO",
       "keyType": "MUL",
       "extra": "",
@@ -662,6 +1164,36 @@
       "tableName": "orders",
       "field": "expires_at",
       "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "packing_at",
+      "dataType": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "coupon_discount",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "orders",
+      "field": "points_used",
+      "dataType": "bigint(20)",
       "nullable": "NO",
       "keyType": "",
       "extra": "",
@@ -723,6 +1255,296 @@
       "field": "quantity",
       "dataType": "int(11)",
       "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "order_notice",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "order_notice",
+      "field": "order_number",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "orders",
+      "parentField": "number"
+    },
+    {
+      "tableName": "order_notice",
+      "field": "message",
+      "dataType": "varchar(255)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "order_notice",
+      "field": "next_send",
+      "dataType": "datetime",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "order_notice",
+      "field": "attempts",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "order_notice",
+      "field": "sent_at",
+      "dataType": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "attempt",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "UNI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "order_number",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "orders",
+      "parentField": "number"
+    },
+    {
+      "tableName": "payment",
+      "field": "provider",
+      "dataType": "enum('LOCAL','TOSS')",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "amount",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "pg_key",
+      "dataType": "varchar(200)",
+      "nullable": "YES",
+      "keyType": "UNI",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "status",
+      "dataType": "enum('READY','IN_PROGRESS','UNKNOWN','DONE','FAILED','CANCELING','CANCELED','EXPIRED')",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "method",
+      "dataType": "varchar(50)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "reason",
+      "dataType": "varchar(160)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "created_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "updated_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment",
+      "field": "next_check",
+      "dataType": "datetime(3)",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment_event",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment_event",
+      "field": "attempt",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "payment",
+      "parentField": "attempt"
+    },
+    {
+      "tableName": "payment_event",
+      "field": "event_type",
+      "dataType": "varchar(64)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "payment_event",
+      "field": "occurred_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "point_ledger",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "point_ledger",
+      "field": "member_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "point_ledger",
+      "field": "delta",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "point_ledger",
+      "field": "reason",
+      "dataType": "varchar(120)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "point_ledger",
+      "field": "reference_key",
+      "dataType": "varchar(100)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "point_ledger",
+      "field": "created_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "point_ledger",
+      "field": "expires_at",
+      "dataType": "datetime(3)",
+      "nullable": "YES",
       "keyType": "",
       "extra": "",
       "parentTable": null,
@@ -800,8 +1622,8 @@
     },
     {
       "tableName": "product",
-      "field": "image",
-      "dataType": "mediumblob",
+      "field": "image_key",
+      "dataType": "varchar(160)",
       "nullable": "YES",
       "keyType": "",
       "extra": "",
@@ -827,6 +1649,216 @@
       "extra": "",
       "parentTable": null,
       "parentField": null
+    },
+    {
+      "tableName": "refund",
+      "field": "attempt",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "payment",
+      "parentField": "attempt"
+    },
+    {
+      "tableName": "refund",
+      "field": "actor",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "refund",
+      "field": "reason",
+      "dataType": "varchar(160)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "refund",
+      "field": "amount",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "refund",
+      "field": "requested_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "refund",
+      "field": "completed_at",
+      "dataType": "datetime(3)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "review",
+      "field": "id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "auto_increment",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "review",
+      "field": "member_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "review",
+      "field": "order_number",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "order_item",
+      "parentField": "order_number"
+    },
+    {
+      "tableName": "review",
+      "field": "sku_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": "order_item",
+      "parentField": "sku_id"
+    },
+    {
+      "tableName": "review",
+      "field": "stars",
+      "dataType": "int(11)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "review",
+      "field": "body",
+      "dataType": "varchar(1000)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "review",
+      "field": "photo",
+      "dataType": "varchar(160)",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "review",
+      "field": "hidden",
+      "dataType": "tinyint(1)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "review",
+      "field": "created_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "shipment",
+      "field": "order_number",
+      "dataType": "char(32)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "orders",
+      "parentField": "number"
+    },
+    {
+      "tableName": "shipment",
+      "field": "carrier",
+      "dataType": "varchar(30)",
+      "nullable": "NO",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "shipment",
+      "field": "tracking",
+      "dataType": "varchar(32)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "shipment",
+      "field": "sent_at",
+      "dataType": "datetime",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "shipment",
+      "field": "delivered_at",
+      "dataType": "datetime",
+      "nullable": "YES",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
+    },
+    {
+      "tableName": "shipment",
+      "field": "actor",
+      "dataType": "bigint(20)",
+      "nullable": "YES",
+      "keyType": "MUL",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
     },
     {
       "tableName": "shipping_policy",
@@ -997,6 +2029,36 @@
       "extra": "",
       "parentTable": null,
       "parentField": null
+    },
+    {
+      "tableName": "wishlist",
+      "field": "member_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "member",
+      "parentField": "id"
+    },
+    {
+      "tableName": "wishlist",
+      "field": "product_id",
+      "dataType": "bigint(20)",
+      "nullable": "NO",
+      "keyType": "PRI",
+      "extra": "",
+      "parentTable": "product",
+      "parentField": "id"
+    },
+    {
+      "tableName": "wishlist",
+      "field": "created_at",
+      "dataType": "datetime(3)",
+      "nullable": "NO",
+      "keyType": "",
+      "extra": "",
+      "parentTable": null,
+      "parentField": null
     }
   ],
   "decisions": [
@@ -1102,98 +2164,57 @@
         "backend/src/main/java/com/makerju/makershop/OrderService.java"
       ],
       "verified": true
-    }
-  ],
-  "history": [
-    {
-      "sha": "1013473fe175fef37e798c0f5d78f66095541d5b",
-      "date": "2026-12-19",
-      "title": "Merge pull request #1 from wildprogrammer1000/chore/local-dev-and-roadmap",
-      "counts": [
-        4,
-        1,
-        0
-      ]
     },
     {
-      "sha": "6341d1d07da71bb3793c738687ba7c3af9772456",
-      "date": "2026-12-18",
-      "title": "Accept passwords from eight characters across signup, reset and account settings",
-      "counts": [
-        0,
-        3,
-        0
-      ]
+      "id": "009",
+      "title": "상품 이미지는 S3에 저장하고 CloudFront에서 직접 제공한다",
+      "context": "이미지 바이너리가 DB 백업과 API 응답 부하를 키우며 로컬 테스트 파일과 운영 상품을 분리해야 한다.",
+      "decision": "seungjuh 버킷에서 makershop-local/products/와 makershop/products/를 구분한다. 서버가 정제한 JPEG의 SHA-256으로 키를 만들고 DB에는 키만 저장한다. 기존 파일은 CloudFront 응답과 원본이 일치할 때만 이전한다.",
+      "tradeoff": "파일 변경 시 URL이 바뀌어 캐시를 무효화할 필요가 없다. 이미지 URL은 공개되며 DB 롤백 또는 교체 후 참조되지 않는 객체는 별도 정리가 필요하다.",
+      "sources": [
+        "backend/src/main/java/com/makerju/makershop/ProductImages.java",
+        "scripts/local.sh",
+        "frontend/src/app/product-image.ts"
+      ],
+      "verified": true
     },
     {
-      "sha": "4999b24c9a1317576c3d2510a97043ef08563484",
-      "date": "2026-12-18",
-      "title": "Implement member accounts and two-step administrator access with audit history",
-      "counts": [
-        16,
-        13,
-        0
-      ]
+      "id": "010",
+      "title": "PG 호출 전후의 트랜잭션을 분리하고 거래 조회로 결과를 확정한다",
+      "context": "결제사 승인과 DB 커밋은 하나의 트랜잭션이 아니다. 응답 유실과 중복 웹훅에도 결제·재고 처리는 한 번이어야 한다.",
+      "decision": "주문 행을 잠가 승인·취소 진행 상태를 먼저 커밋한다. 결제 시도별 멱등 키로 PG를 호출하고, 처리 상태를 다시 잠가 검증한 결과만 반영한다. 불명확하면 자동 대사 또는 관리자 재조회로 확인한다.",
+      "tradeoff": "PG 통신 중 DB 연결을 점유하지 않지만 미확정 주문은 예약 기한이 지나도 재고를 유지한다. 취소 재전송은 관리자가 확인한다.",
+      "sources": [
+        "backend/src/main/java/com/makerju/makershop/PaymentService.java",
+        "backend/src/main/java/com/makerju/makershop/TestGateway.java",
+        "backend/src/main/resources/db/migration/V10__test_payments.sql"
+      ],
+      "verified": true
     },
     {
-      "sha": "8d5738e0a17bea4a30a2d54ce5932b2ed14dcaa8",
-      "date": "2026-12-18",
-      "title": "Generate and publish MakerShop architecture, ADR, OpenAPI and schema docs with each build",
-      "counts": [
-        8,
-        7,
-        0
-      ]
+      "id": "011",
+      "title": "발송과 취소는 주문으로 직렬화하고, 반품과 교환은 품목 단위로 기록한다",
+      "context": "발송 중 취소나 부분 반품을 전액 취소처럼 처리하면 상품과 재고, 결제 잔액이 어긋난다.",
+      "decision": "동일한 주문 행 잠금으로 발송과 취소의 선행 조건을 검증한다. 교환 옵션은 신청 시 예약하고 반려·철회 시 해제한다. 반품은 검수 후 신청별 멱등 키로 환불하고 PG 취소 항목과 잔액이 일치할 때 재판매 수량만 복원한다. 이메일은 업무와 함께 DB에 기록하고 별도 작업으로 전송한다.",
+      "tradeoff": "한 주문에 진행 중인 신청은 한 건으로 제한한다. 회수와 배송은 수동 확인하며 메일 발송 직후 서버가 중단되면 같은 알림이 재전송될 수 있다.",
+      "sources": [
+        "backend/src/main/java/com/makerju/makershop/FulfillmentService.java",
+        "backend/src/main/java/com/makerju/makershop/TestGateway.java",
+        "backend/src/main/java/com/makerju/makershop/OrderNotifications.java"
+      ],
+      "verified": true
     },
     {
-      "sha": "ba2dcd75763a99b7b7ad3269f30842fa8719af1e",
-      "date": "2026-12-18",
-      "title": "Keep MakerShop copy focused on mini figures rather than production methods",
-      "counts": [
-        0,
-        3,
-        0
-      ]
-    },
-    {
-      "sha": "e50d30d8ccbc06c13428bffe853a70a5ae7c9c27",
-      "date": "2026-12-18",
-      "title": "Introduce MakerShop mini figures with a new headline and cat illustration",
-      "counts": [
-        0,
-        3,
-        0
-      ]
-    },
-    {
-      "sha": "2f37262f624712c24f41bf761e84b93c1e326497",
-      "date": "2026-12-18",
-      "title": "Start web after API service DNS is available",
-      "counts": [
-        0,
-        1,
-        0
-      ]
-    },
-    {
-      "sha": "eb9a0c26c0478a32768227e0e6d1561f563665c9",
-      "date": "2026-12-18",
-      "title": "Publish single-platform GHCR images with retry",
-      "counts": [
-        0,
-        1,
-        0
-      ]
-    },
-    {
-      "sha": "3a4d7085724f7221aee2c3ad90349e5de31e30b1",
-      "date": "2026-12-18",
-      "title": "Initialize MakerShop storefront, Spring Boot store API and GHCR pipeline",
-      "counts": [
-        30,
-        0,
-        0
-      ]
+      "id": "012",
+      "title": "회원 혜택은 주문 시 선점하고 누적 반품액에 따라 정산한다",
+      "context": "같은 쿠폰의 동시 사용과 분할 환불 시 원 단위 오차로 결제 잔액과 적립금이 달라질 수 있다.",
+      "decision": "회원 잠금과 조건부 쿠폰 갱신, 고유 원장 키로 중복 사용을 막는다. 반품 전후 누적 상품액의 할인 배분 차액으로 실환불액과 적립금 복원액을 구한다. 마지막 반품 때 배송비와 쿠폰을 복원한다.",
+      "tradeoff": "회원 단위로 쓰기가 직렬화된다. 이미 사용한 구매 적립금을 회수하면 잔액이 음수가 될 수 있다. 복원된 적립금은 새 지급일 기준으로 만료된다.",
+      "sources": [
+        "backend/src/main/java/com/makerju/makershop/BenefitService.java",
+        "backend/src/main/resources/db/migration/V13__membership.sql"
+      ],
+      "verified": true
     }
   ]
 }

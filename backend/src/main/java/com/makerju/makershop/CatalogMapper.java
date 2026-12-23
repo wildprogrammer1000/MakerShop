@@ -7,7 +7,7 @@ import static com.makerju.makershop.CatalogController.*;
 @Mapper
 interface CatalogMapper {
     record Category(long id, String name) {}
-    record Product(long id,String name,long categoryId,String series,String description,String status,int version,boolean hasImage) {}
+    record Product(long id,String name,long categoryId,String series,String description,String status,int version,String imageKey) {}
     record Sku(long id,long productId,String code,String label,int price,int stock,int revision,int reserved) {}
     record Movement(long id,long skuId,long actor,int previous,int stock,String reason,String time) {}
 
@@ -20,24 +20,21 @@ interface CatalogMapper {
     @Delete("DELETE FROM category WHERE id=#{id}")
     int deleteCategory(long id);
 
-    @Select("SELECT id,name,category_id,series,description,status,version,image IS NOT NULL FROM product ORDER BY id DESC")
+    @Select("SELECT id,name,category_id,series,description,status,version,image_key FROM product ORDER BY id DESC")
     List<Product> products();
-    record Photo(long id, byte[] bytes) {}
-    @Select("SELECT id,image FROM product WHERE id=#{id} AND image IS NOT NULL")
-    Photo image(long id);
     @Insert("""
-        INSERT INTO product(name,category_id,series,description,status,image)
+        INSERT INTO product(name,category_id,series,description,status,image_key)
         VALUES(#{p.name},#{p.categoryId},#{p.series},#{p.description},#{p.status},#{image})
         """)
-    void create(Edit p,byte[] image);
+    void create(Edit p,String image);
     @Select("SELECT LAST_INSERT_ID()")
     long insertedId();
     @Update("""
         UPDATE product SET name=#{p.name},category_id=#{p.categoryId},series=#{p.series},
-        description=#{p.description},status=#{p.status},version=version+1,image=COALESCE(#{image},image)
+        description=#{p.description},status=#{p.status},version=version+1,image_key=COALESCE(#{image},image_key)
         WHERE id=#{id} AND version=#{p.version}
         """)
-    int update(long id,Edit p,byte[] image);
+    int update(long id,Edit p,String image);
 
     @Select("SELECT id,product_id,code,label,price,stock,revision,reserved FROM sku ORDER BY id")
     List<Sku> skus();

@@ -539,3 +539,14 @@ html:has(.ms-admin dialog[open]) {
     font-size: 11px;
   }
 }
+
+.ms-admin .ms-box.ms-caption {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+}
+.ms-admin .ms-box.ms-caption a {
+  color: var(--accent);
+}

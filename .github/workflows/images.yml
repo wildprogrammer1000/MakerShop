@@ -32,7 +32,7 @@ jobs:
             curl -fsS --retry 18 --retry-all-errors --retry-delay 3 http://127.0.0.1:13300/api/store | jq -e 'type == "object"'
           fi
           curl -fsS http://127.0.0.1:13300/ | grep MakerShop >/dev/null
-          for page in login signup reset my/profile admin admin/login admin/audit admin/products admin/product admin/categories admin/inventory admin/display admin/settings products product search cart checkout order guest-order my/addresses my/orders admin/orders admin/order policies; do
+          for page in login signup reset my/profile admin admin/login admin/audit admin/products admin/product admin/categories admin/inventory admin/display admin/settings products product search cart checkout order guest-order my/addresses my/orders admin/orders admin/order admin/payments admin/reconciliation payment/result order/complete delivery claim claim/detail inquiry support admin/shipments admin/claims admin/inquiries my wishlist reviews benefits notices faq admin/members admin/reviews admin/promotions admin/content policies; do
             curl -fsS "http://127.0.0.1:13300/$page" | grep MakerShop >/dev/null
           done
           curl -fsS http://127.0.0.1:13300/api/auth/session | jq -e '.user == null and (.csrf | length > 0)'

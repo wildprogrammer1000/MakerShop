@@ -46,7 +46,7 @@ class SecurityConfig {
                 var session = req.getSession(false);
                 if (session != null && session.getAttribute(KEY) instanceof Identity identity) {
                     var member = db.byId(identity.id());
-                    if (member != null && member.version() == identity.version()) {
+                    if (member != null && !member.suspended() && member.version() == identity.version()) {
                         var auth = UsernamePasswordAuthenticationToken.authenticated(member, null,
                             List.of(new SimpleGrantedAuthority("ROLE_" + member.role())));
                         SecurityContextHolder.getContext().setAuthentication(auth);
@@ -56,6 +56,7 @@ class SecurityConfig {
             }
         };
         return http.logout(l -> l.disable())
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/shop/payments/webhook"))
             .requestCache(c -> c.disable())
             .addFilterBefore(sessionFilter, AnonymousAuthenticationFilter.class)
             .authorizeHttpRequests(a -> a

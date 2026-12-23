@@ -27,12 +27,18 @@ class OrderController {
     record Checkout(@NotEmpty @Size(max=100) List<@NotNull @Valid Pick> items,
         @NotNull @Min(0) @Max(1000000) Integer shipping,@NotBlank @Size(max=40) String buyer,
         @NotNull @Valid AccountController.Address contact,@NotNull @Valid Destination address,
-        @NotNull @Size(max=200) String note) {}
+        @NotNull @Size(max=200) String note,BenefitService.Use benefits) {
+        Checkout(List<Pick> items,Integer shipping,String buyer,AccountController.Address contact,Destination address,String note) {
+            this(items,shipping,buyer,contact,address,note,null);
+        }
+    }
     record Item(long sku,String name,String label,int price,int quantity) {}
-    record Summary(String number,String buyer,String status,long total,String created,String expires) {}
+    record Summary(String number,String buyer,String status,long total,String created,String expires,String deliveryStage) {}
     record Delivery(String email,String recipient,String phone,String postcode,String street,String detail,
-        String note,long subtotal,int shipping) {}
-    record OrderView(Summary order,Delivery delivery,List<Item> items) {}
+        String note,long subtotal,int shipping,long discount,long points) {}
+    record OrderView(Summary order,Delivery delivery,List<Item> items,PaymentMapper.Payment payment,String paymentMode,
+                     boolean packing,FulfillmentMapper.Shipment shipment,List<FulfillmentMapper.Claim> claims,
+                     List<FulfillmentMapper.Option> options,List<FulfillmentMapper.Inquiry> inquiries,Map<String,BenefitService.Split> refunds) {}
     record Lookup(@NotNull @Pattern(regexp="[a-f0-9]{32}") String number,@NotNull @Valid AccountController.Address contact) {}
     record Verification(@NotNull @Valid Lookup lookup,@NotNull @Pattern(regexp="[0-9]{8}") String code) {}
     private record Grant(String number,long until) {}
@@ -40,7 +46,15 @@ class OrderController {
     private final OrderMapper db;
     private final OrderService service;
     private final ChallengeService challenges;
-    OrderController(OrderMapper db,OrderService service,ChallengeService challenges) {
+    private final PaymentMapper payments;
+    private final TestGateway gateway;
+    private final FulfillmentMapper fulfillment;
+    private final BenefitService benefits;
+    OrderController(BenefitService benefits,FulfillmentMapper fulfillment,OrderMapper db,OrderService service,ChallengeService challenges,PaymentMapper payments,TestGateway gateway) {
+        this.benefits=benefits;
+        this.fulfillment=fulfillment;
+        this.payments=payments;
+        this.gateway=gateway;
         this.db=db;
         this.service=service;
         this.challenges=challenges;
@@ -141,21 +155,28 @@ class OrderController {
     @GetMapping("/admin/orders") @Operation(summary="주문번호·주문자·상태 검색 · 20건 + 다음 페이지 확인용 1건")
     List<Summary> search(@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="") String status,
                          @RequestParam(defaultValue="1") int page) {
-        if (q.length()>80 || !Set.of("","PENDING","EXPIRED").contains(status)) throw error(400,"검색 조건을 확인해 주세요.");
+        if (q.length()>80 || !Set.of("","PENDING","EXPIRED","VERIFYING","PAID","FAILED","REFUNDING","CANCELED").contains(status)) throw error(400,"검색 조건을 확인해 주세요.");
         return db.search(q.strip(),status,offset(page));
     }
     @GetMapping("/shop/orders/{number}") @Transactional(readOnly=true) @Operation(summary="내 주문 또는 세션에서 인증한 비회원 주문 상세")
     public OrderView detail(@AuthenticationPrincipal Member user,HttpSession session,@PathVariable String number) {
+        authorize(user,session,number);
+        return view(number);
+    }
+    void authorize(Member user,HttpSession session,String number) {
         boolean guest=session.getAttribute("guestGrant") instanceof Grant g &&
             g.number().equals(number) && g.until()>System.currentTimeMillis();
         if (!guest && (user==null || !db.owns(number,user.id()))) throw error(404,"주문을 찾을 수 없어요. 로그인 또는 비회원 인증을 확인해 주세요.");
-        return view(number);
     }
     @GetMapping("/admin/orders/{number}") @Transactional(readOnly=true) @Operation(summary="관리자 주문 상세 · 예약 및 만료 시각")
     public OrderView admin(@PathVariable String number) { return view(number); }
     private OrderView view(String number) {
         var order=db.summary(number);
         if (order==null) throw error(404,"주문을 찾을 수 없어요.");
-        return new OrderView(order,db.delivery(number),db.items(number));
+        var claims=fulfillment.claims(number);
+        var refunds=new HashMap<String,BenefitService.Split>();
+        for(var c:claims) if(c.kind().equals("RETURN") && c.state().equals("INSPECTED")) refunds.put(c.id(),benefits.quote(number,c));
+        return new OrderView(order,db.delivery(number),db.items(number),payments.latest(number),gateway.mode,
+            "PACKING".equals(order.deliveryStage()),fulfillment.shipment(number),claims,fulfillment.options(number),fulfillment.inquiries(number),refunds);
     }
 }

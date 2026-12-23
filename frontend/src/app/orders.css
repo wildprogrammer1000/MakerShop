@@ -148,3 +148,67 @@
 .order-page .order-card > button:not(.shop-btn) + button:not(.shop-btn) {
   margin-top: -4px;
 }
+
+.service-page {
+  max-width: 760px;
+  margin: 24px auto;
+  display: grid;
+  gap: 24px;
+}
+.after-order .order-links {
+  margin: 0;
+}
+.after-order .service-entry {
+  border-top: 1px solid #dedbd3;
+  padding-top: 18px;
+}
+.after-order p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.after-order textarea,
+.after-order select {
+  border-radius: 10px;
+  border: 1px solid #ccc7bf;
+  background: white;
+  color: #22211e;
+  min-width: 0;
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+}
+.after-order textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+.after-order form.order-stack {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.shop .after-order form button {
+  background: #24211e;
+  color: white;
+  padding: 14px;
+  border-radius: 12px;
+}
+.shop .after-order .plain {
+  text-decoration: underline;
+}
+.after-order summary {
+  cursor: pointer;
+}
+#service {
+  scroll-margin-top: 90px;
+}
+
+/* Keep checkout ahead of post-purchase actions in the single-column layout. */
+@media (max-width: 850px) {
+  .order-layout > .order-stack:has(> #service) {
+    display: contents;
+  }
+  #service {
+    order: 1;
+  }
+}

@@ -34,8 +34,9 @@ try {
     await page.goto(base + '/product?id=' + item.id);
     await page.locator('.buy-actions').waitFor();
     await check();
-    if (item.hasImage) {
+    if (item.imageKey) {
       await page.waitForFunction(() => document.querySelector('.detail-art img')?.naturalWidth > 0);
+      assert.equal(await page.locator('.detail-art img').getAttribute('src'),'https://storage.seungjuh.com/'+item.imageKey);
       await button('이미지 확대');
       await page.keyboard.press('Escape');
     }
@@ -53,8 +54,9 @@ try {
     await page.locator('.cart-line').waitFor();
     const thumb = page.locator('.cart-line .cart-thumb');
     assert.equal(await thumb.getAttribute('href'), '/product?id=' + item.id);
-    if (item.hasImage) {
+    if (item.imageKey) {
       await page.waitForFunction(() => document.querySelector('.cart-thumb img')?.naturalWidth > 0);
+      assert.equal(await thumb.locator('img').getAttribute('src'),'https://storage.seungjuh.com/'+item.imageKey);
     } else {
       await thumb.locator('svg').waitFor();
     }

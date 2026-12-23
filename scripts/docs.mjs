@@ -15,14 +15,6 @@ const { services } = JSON.parse(run('docker', 'compose', 'config', '--format', '
 const graph = Object.entries(services).map(([name, service]) => ({
   name, dependencies: Object.keys(service.depends_on ?? {})
 }));
-const history = run('git', 'log', '--first-parent', '-25', '--format=%H%x09%cs%x09%s')
-  .split('\n').map(line => {
-    const [sha, date, ...subject] = line.split('\t');
-    const files = run('git', 'diff-tree', '--root', '--no-commit-id', '--first-parent',
-      '-m', '--no-renames', '-r', '--name-status', sha).split('\n').filter(Boolean);
-    const counts = ['A','M','D'].map(status => files.filter(f => f.startsWith(status+'\t')).length);
-    return { sha, date, title: subject.join(' '), counts };
-  });
 
 const decisions = read('docs/adr.json').map(({ evidence, ...record }) => ({
   ...record, sources: Object.keys(evidence),
@@ -49,4 +41,4 @@ const pages = run('git','ls-files','--cached','--others','--exclude-standard','f
 mkdirSync('frontend/public', { recursive: true });
 const save = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2)+'\n');
 save('frontend/public/openapi.json', api);
-save('frontend/src/generated.json', { revision, graph, pages, schema, decisions, history });
+save('frontend/src/generated.json', { revision, graph, pages, schema, decisions });

@@ -7,7 +7,7 @@
 .manual-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:5vw}
 .manual nav{position:sticky;top:30px;align-self:start;margin-top:65px;display:grid;gap:18px}
 .manual nav a{font-weight:600;font-size:15px}
-.manual nav i,.manual .commit i{font:12px monospace;margin-right:14px}
+.manual nav i{font:12px monospace;margin-right:14px}
 .manual .intro{padding:60px 0 42px}
 .manual h1{font-size:clamp(36px,5vw,68px);margin:20px 0}
 .manual p{font-size:16px;letter-spacing:-.018em;margin:8px 0 18px}
@@ -19,8 +19,8 @@
 .manual .flow,.manual .edge,.manual .erd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
 .manual .flow{background:#eeeae0;padding:24px;border-radius:16px}
 .manual .flow>div:not(.branches),.manual .branches div,.manual .erd a{padding:14px;background:#fff;border-radius:9px;border:1px solid #dedacf}
-.manual .branches,.manual .erd a,.manual .commit{display:grid;gap:6px}
-.manual .edge,.manual .commit,.manual details{padding:16px 0;border-bottom:1px solid #dedacf}
+.manual .branches,.manual .erd a{display:grid;gap:6px}
+.manual .edge,.manual details{padding:16px 0;border-bottom:1px solid #dedacf}
 .manual .edge code,.manual .facts code,.manual mark{background:#ffdfce;color:#882600;padding:4px 9px;border-radius:6px}
 .manual summary{cursor:pointer;font-weight:600}
 .manual summary i{font-size:12px;white-space:nowrap}
@@ -34,7 +34,6 @@
 .manual table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:14px}
 .manual th,.manual td{padding:12px;border-bottom:1px solid #dedacf}
 .manual th{background:#eeeae0}
-.manual .commit span{display:block;font-size:13px;color:#716c61}
 @media(max-width:800px){
 .manual-grid{grid-template-columns:minmax(0,1fr);gap:0}
 .manual nav{display:flex;overflow:auto;white-space:nowrap;flex-wrap:wrap;gap:6px 14px;background:#faf9f5;top:0;margin:0;padding:16px 0;border-bottom:1px solid #dedacf}
