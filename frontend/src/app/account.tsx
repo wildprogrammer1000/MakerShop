@@ -2,8 +2,11 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import './account.css';
+import { CommunityAdmin, Google } from './community';
 import Catalog, {catalogTitles, type CatalogMode, type Data} from './admin/catalog';
 
+import { Queue } from './fulfillment';
+import { PaymentsAdmin } from './payments';
 import Orders from './orders';
 import StoreSettings from './admin/store-settings';
 import { AdminShell, Overview, Activity } from './admin/workspace';
@@ -11,7 +14,7 @@ import { AdminShell, Overview, Activity } from './admin/workspace';
 type User = {email:string; nickname:string; role:'MEMBER'|'ADMIN'};
 type Session = {csrf:string; user: User|null};
 export type EventRow = {id:number; actor:number|null; action:string; time:string};
-type Mode = CatalogMode|'orders'|'order'|'display'|'settings'|'login'|'signup'|'reset'|'admin'|'profile'|'dashboard'|'audit';
+type Mode = 'members'|'reviews'|'promotions'|'content'|CatalogMode|'shipments'|'claims'|'inquiries'|'payments'|'reconciliation'|'orders'|'order'|'display'|'settings'|'login'|'signup'|'reset'|'admin'|'profile'|'dashboard'|'audit';
 
 async function get<T>(path:string): Promise<T> {
   const r = await fetch('/api/'+path, {cache:'no-store'});
@@ -37,8 +40,9 @@ async function write(path:string, data:object, method='POST') {
 
 function destination(admin:boolean) {
   const next = new URLSearchParams(location.search).get('next') || '';
-  const allowed = admin ? ['/admin','/admin/orders','/admin/display','/admin/settings','/admin/audit','/my/profile',...Object.keys(catalogTitles).map(k=>'/admin/'+k)] : ['/','/checkout','/my/orders','/my/addresses','/my/profile','/docs','/cart','/products','/search'];
-  return allowed.includes(next) ? next : admin ? '/admin' : '/my/profile';
+  const allowed = admin ? ['/admin','/admin/members','/admin/reviews','/admin/content','/admin/promotions','/admin/shipments','/admin/claims','/admin/inquiries','/admin/payments','/admin/reconciliation','/admin/orders','/admin/display','/admin/settings','/admin/audit','/my/profile',...Object.keys(catalogTitles).map(k=>'/admin/'+k)] : ['/','/my','/wishlist','/reviews','/benefits','/checkout','/my/orders','/my/addresses','/my/profile','/docs','/cart','/products','/search'];
+  if (!admin && /^\/product\?id=\d+$/.test(next)) return next;
+  return allowed.includes(next) ? next : admin ? '/admin' : '/my';
 }
 
 export function AccountLink() {
@@ -46,7 +50,7 @@ export function AccountLink() {
   useEffect(()=>{
     get<Session>('auth/session').then(s=>setUser(s.user)).catch(()=>{});
   },[]);
-  return <a className="account-link" href={user?.role==='ADMIN'?'/admin':user?'/my/profile':'/login?next=/'}>
+  return <a className="account-link" href={user?.role==='ADMIN'?'/admin':user?'/my':'/login?next=/'}>
     {user?.role==='ADMIN'?'관리자':user?'내 계정':'로그인'}</a>;
 }
 
@@ -59,14 +63,19 @@ function NewPassword() {
   return <><Password fresh label="새 비밀번호"/><Password fresh name="repeat" label="비밀번호 확인"/></>;
 }
 
-const headings = {orders:'주문 관리',order:'주문 상세',...catalogTitles,display:'진열 관리',settings:'배송비 설정',login:'로그인',signup:'회원가입',reset:'비밀번호 찾기',admin:'관리자 로그인',
+const headings = {members:'회원 관리',reviews:'리뷰 관리',promotions:'쿠폰 관리',content:'공지·FAQ',shipments:'배송 관리',claims:'교환·반품 관리',inquiries:'주문 문의',payments:'결제 내역',reconciliation:'결제 대사',orders:'주문 관리',order:'주문 상세',...catalogTitles,display:'진열 관리',settings:'배송비 설정',login:'로그인',signup:'회원가입',reset:'비밀번호 찾기',admin:'관리자 로그인',
   profile:'내 계정',dashboard:'운영 대시보드',audit:'활동 기록'};
 const actions:Record<string,string> = {
+  ORDER_PACKING:'상품 준비',ORDER_SHIPPED:'상품 발송',ORDER_DELIVERED:'배송 완료',INQUIRY_ANSWERED:'문의 답변',
+  CLAIM_REJECTED:'신청 반려',CLAIM_COLLECTING:'회수 등록',CLAIM_INSPECTED:'검수 완료',CLAIM_RESHIPPED:'교환 발송',CLAIM_EXCHANGED:'교환 완료',CLAIM_REFUNDING:'반품 환불 요청',CLAIM_RECHECK:'반품 환불 대사',
+  PAYMENT_CANCEL_REQUESTED:'결제 전액 취소 요청',
   DISPLAY_UPDATED:'홈 진열 변경', SHIPPING_UPDATED:'배송비 변경',
   PRODUCT_CREATED:'상품 등록', PRODUCT_DRAFT:'상품 임시저장', PRODUCT_ACTIVE:'상품 판매 설정', PRODUCT_STOPPED:'상품 판매 중지',
   CATEGORY_CREATED:'카테고리 등록', CATEGORY_UPDATED:'카테고리 수정', CATEGORY_DELETED:'카테고리 삭제', STOCK_ADJUSTED:'재고 조정',
   ADMIN_CREATED:'관리자 생성', ADMIN_LOGIN:'관리자 로그인', ADMIN_LOGOUT:'관리자 로그아웃',
   ADMIN_LOGIN_FAILED:'관리자 로그인 실패', ADMIN_CODE_FAILED:'추가 인증 실패', ADMIN_CODE_SENT:'추가 인증번호 발송',
+  REVIEW_MODERATED:'후기 공개 설정', POST_CREATED:'글 등록', POST_UPDATED:'글 수정', POST_DELETED:'글 삭제',
+  MEMBER_SUSPENDED:'회원 정지', MEMBER_ENABLED:'정지 해제', COUPON_CREATED:'쿠폰 생성', COUPON_ISSUED:'쿠폰 발급', POINTS_ADJUSTED:'적립금 조정', GOOGLE_LINKED:'Google 연결',
   MEMBER_LOGIN:'회원 로그인', MEMBER_LOGOUT:'회원 로그아웃', MEMBER_WITHDRAWN:'회원 탈퇴',
   PASSWORD_CHANGED:'비밀번호 변경', PROFILE_CHANGED:'닉네임 변경'
 };
@@ -78,7 +87,7 @@ export default function AccountPage({mode}:{mode:Mode}) {
   const [error,setError] = useState('');
   const [notice,setNotice] = useState('');
   const [user,setUser] = useState<User|null>(null);
-  const [summary,setSummary] = useState<{members:number;data:Data}>();
+  const [summary,setSummary] = useState<{members:number;pendingPayments:number;unshipped:number;openClaims:number;unanswered:number;data:Data}>();
   const [events,setEvents] = useState<EventRow[]>([]);
   const [deadline,setDeadline] = useState(0);
   const [wait,setWait] = useState(0);
@@ -90,7 +99,8 @@ export default function AccountPage({mode}:{mode:Mode}) {
   }
   const admin = mode==='admin';
   const catalog = mode in catalogTitles;
-  const staff = mode==='orders'||mode==='order'||mode==='display'||mode==='settings'||catalog||mode==='dashboard'||mode==='audit';
+  const community = mode==='members'||mode==='reviews'||mode==='promotions'||mode==='content';
+  const staff = community||mode==='shipments'||mode==='claims'||mode==='inquiries'||mode==='payments'||mode==='reconciliation'||mode==='orders'||mode==='order'||mode==='display'||mode==='settings'||catalog||mode==='dashboard'||mode==='audit';
   const restricted = staff || mode==='profile';
   const signup = mode==='signup';
   const reset = mode==='reset';
@@ -115,8 +125,8 @@ export default function AccountPage({mode}:{mode:Mode}) {
       setUser(s.user);
       if (mode==='dashboard' || mode==='audit') {
         const audit = get<EventRow[]>('admin/audit').then(setEvents);
-        const stats = mode==='dashboard' && Promise.all([get<{members:number}>('admin/dashboard'), get<Data>('admin/catalog')])
-          .then(([{members},data])=>setSummary({members,data}));
+        const stats = mode==='dashboard' && Promise.all([get<{members:number;pendingPayments:number;unshipped:number;openClaims:number;unanswered:number}>('admin/dashboard'), get<Data>('admin/catalog')])
+          .then(([stats,data])=>setSummary({...stats,data}));
         await Promise.all([audit,stats]);
       }
     }).catch(e=>setError(e.message));
@@ -186,6 +196,7 @@ export default function AccountPage({mode}:{mode:Mode}) {
       {notice && <p role="status">{notice}</p>}
       {restricted && !user && !error && <p>로그인 상태 확인 중…</p>}
       {!restricted && <>
+        {mode==='login' && <Google/>}
         <form onSubmit={submit}>
           <label>이메일<input name="email" type="email" autoComplete="username" value={email} onChange={e=>{setEmail(e.target.value);countdown(0);}}
             readOnly={sent} required maxLength={254} placeholder="name@example.com"/></label>
@@ -206,7 +217,8 @@ export default function AccountPage({mode}:{mode:Mode}) {
           <a href={'/login'+(admin?'':back)}>회원 로그인</a>}</nav>
       </>}
       {user && mode==='profile' && <>
-        {user.role==='MEMBER' && <nav><a href="/my/orders">주문 내역</a><a href="/my/addresses">배송지 관리</a></nav>}
+        {user.role==='MEMBER' && <Google profile/>}
+        {user.role==='MEMBER' && <nav><a href="/my">마이페이지</a><a href="/my/orders">주문 내역</a><a href="/my/addresses">배송지 관리</a></nav>}
         <form name="nickname" onSubmit={submit}><label>닉네임<input name="nickname" defaultValue={user.nickname} maxLength={40} required/></label>
           <button disabled={busy}>닉네임 저장</button></form>
         <details><summary>비밀번호 변경</summary><form name="change" onSubmit={submit}><Password name="current" label="현재 비밀번호"/><NewPassword/>
@@ -222,7 +234,10 @@ export default function AccountPage({mode}:{mode:Mode}) {
     return <AdminShell mode={mode} title={headings[mode]} user={user} logout={logout} busy={busy}>
       {content}
       {(mode==='display'||mode==='settings') && <StoreSettings mode={mode}/>}
+      {(mode==='shipments'||mode==='claims'||mode==='inquiries') && <Queue mode={mode}/>}
+      {(mode==='payments'||mode==='reconciliation') && <PaymentsAdmin review={mode==='reconciliation'}/>}
       {(mode==='orders'||mode==='order') && <Orders mode={mode} user={user} admin/>}
+      {community && <CommunityAdmin mode={mode}/>}
       {catalog && <Catalog mode={mode as CatalogMode}/>}
       {mode==='dashboard' && (summary ? <Overview {...summary} events={events} actions={actions}/> :
         !error && <p>운영 현황을 불러오는 중…</p>)}

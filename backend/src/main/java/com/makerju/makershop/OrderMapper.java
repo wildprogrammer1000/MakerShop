@@ -53,8 +53,11 @@ interface OrderMapper {
     void hold(String number,long sku);
 
     String SUMMARY = """
-        SELECT number,buyer,status,subtotal+shipping,DATE_FORMAT(created_at,'%Y-%m-%dT%H:%i:%sZ'),
-        DATE_FORMAT(expires_at,'%Y-%m-%dT%H:%i:%sZ') FROM orders
+        SELECT number,buyer,status,subtotal+shipping-coupon_discount-points_used,DATE_FORMAT(created_at,'%Y-%m-%dT%H:%i:%sZ'),
+        DATE_FORMAT(expires_at,'%Y-%m-%dT%H:%i:%sZ'),
+        CASE WHEN status='PAID' THEN COALESCE(
+          (SELECT IF(delivered_at IS NULL,'SHIPPED','DELIVERED') FROM shipment WHERE order_number=orders.number),
+          IF(packing_at IS NULL,'WAITING','PACKING')) END AS delivery_stage FROM orders
         """;
     @Select(SUMMARY+" WHERE member_id=#{owner} ORDER BY created_at DESC,number LIMIT 21 OFFSET #{offset}")
     List<Summary> mine(long owner,int offset);
@@ -65,7 +68,7 @@ interface OrderMapper {
     List<Summary> search(String q,String status,int offset);
     @Select(SUMMARY+" WHERE number=#{number}")
     Summary summary(String number);
-    @Select("SELECT email,recipient,phone,postcode,street,detail,note,subtotal,shipping FROM orders WHERE number=#{number}")
+    @Select("SELECT email,recipient,phone,postcode,street,detail,note,subtotal,shipping,coupon_discount,points_used FROM orders WHERE number=#{number}")
     Delivery delivery(String number);
     @Select("SELECT sku_id,name,label,unit_price,quantity FROM order_item WHERE order_number=#{number} ORDER BY sku_id")
     List<Item> items(String number);

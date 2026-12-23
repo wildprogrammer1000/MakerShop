@@ -16,7 +16,7 @@ import static com.makerju.makershop.MemberMapper.Member;
 @RestController
 @RequestMapping("/api")
 class ShopController {
-    record Card(long id,String name,String category,String series,boolean hasImage,int version,int price,long stock) {}
+    record Card(long id,String name,String category,String series,String imageKey,int version,int price,long stock) {}
     record Option(long id,String label,int price,int stock) {}
     record Detail(Card product,String description,List<Option> options,List<Card> related,Shipping shipping) {}
     record Listing(List<Card> items,int total) {}
@@ -24,7 +24,7 @@ class ShopController {
     record Display(@NotNull @Valid Banner banner,@NotNull @Size(max=24) List<@NotNull Long> featured) {}
     record Shipping(@NotNull @Min(0) @Max(1000000) Integer fee,@NotNull @Min(0) @Max(100000000) Integer freeFrom) {}
     record Home(Banner banner,Card hero,List<Card> featured,List<String> categories,List<String> series) {}
-    record Line(long sku,Long productId,String name,String label,int price,int stock,int quantity,int previousPrice) {}
+    record Line(long sku,Long productId,String name,String label,int price,int stock,int quantity,int previousPrice,String imageKey) {}
     record Basket(List<Line> items,Shipping shipping) {}
     record Pick(@Positive long sku,@Min(1) @Max(1000000) int quantity,@Positive int price) {}
     record Selection(@NotEmpty @Size(max=100) List<@Valid @NotNull Pick> items) {}
@@ -68,14 +68,6 @@ class ShopController {
         Card card=db.card(id);
         if (card==null) throw error(404,"판매 중인 상품이 아니에요.");
         return new Detail(card,db.description(id),db.options(id),db.related(card),db.shipping());
-    }
-
-    @GetMapping(value="/shop/products/{id}/image",produces="image/jpeg")
-    @Operation(summary="판매 중 상품 이미지")
-    ResponseEntity<byte[]> image(@PathVariable long id) {
-        var image=db.image(id);
-        if (image==null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok().header("Cache-Control","no-store").body(image.bytes());
     }
 
     @GetMapping("/admin/display") @Operation(summary="관리자 배너·진열 순서 조회")

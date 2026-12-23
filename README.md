@@ -2,11 +2,18 @@
 
 [메이커샵](https://makershop.seungjuh.com) · 미니 피규어 쇼핑몰
 
-Phase 4 (로컬) · 상품 탐색·검색·장바구니·배송비 계산, 관리자 상품·재고 관리, [회원가입](https://makershop.seungjuh.com/signup), [로그인](https://makershop.seungjuh.com/login), 비밀번호 재설정, 내 계정 관리, 관리자 추가 인증과 활동 기록을 제공합니다. 테스트 주문 및 재고 예약을 지원하며 실제 결제·배송은 제외합니다.
+Phase 7 (로컬) · 상품 탐색·검색·장바구니·배송비 계산, 관리자 상품·재고 관리, [회원가입](https://makershop.seungjuh.com/signup), [로그인](https://makershop.seungjuh.com/login), 비밀번호 재설정, 내 계정 관리, 관리자 추가 인증과 활동 기록을 제공합니다. 테스트 결제·대사·출고·교환·부분 환불·주문 문의를 지원하며 실제 결제·배송은 제외합니다.
 
 - Next.js + TypeScript 정적 내보내기, Nginx
 - Java 21, Spring Boot, MyBatis, Flyway, MariaDB 11.4
 - GitHub Actions → GHCR → AWS Lightsail / Docker Compose
+
+## 회원 기능
+
+[마이페이지](http://127.0.0.1:3300/my)에서 주문, 찜, 구매 인증 후기, 쿠폰과 적립금을 확인합니다. 관리자는 회원 검색·정지, 적립금 조정, 정액 쿠폰 생성·지급, 후기 공개 설정, 공지·FAQ 편집을 할 수 있습니다. 사진은 상품과 같은 버킷의 환경별 `reviews/` 하위 경로를 사용합니다.
+
+- 할인 후 배송비 제외 상품액의 1%를 배송 완료 시 적립합니다. 유효기간은 지급 후 365일입니다. 부분 반품 시 누적 상품액에 비례해 환불하고 사용액 복원과 구매 적립 회수를 분리합니다.
+- Google 로그인은 선택 사항입니다. 로컬에서 `.env.local`에 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`을 설정하고 웹 클라이언트에 `http://127.0.0.1:3300/api/auth/google/callback`을 등록합니다. 운영 콜백은 `https://makershop.seungjuh.com/api/auth/google/callback`입니다. 기존 회원은 비밀번호 로그인 후 내 계정에서 같은 이메일로 연결합니다. 키가 없으면 버튼은 표시되지 않습니다.
 
 ## 로컬 개발
 
@@ -16,11 +23,23 @@ Java 21, Node.js, Docker Compose 환경에서 `./scripts/local.sh`를 실행합�
 - [상품 목록](http://127.0.0.1:3300/admin/products)에서 시리즈 및 SKU 검색, 상품 미리보기와 판매 상태 변경
 - [재고 관리](http://127.0.0.1:3300/admin/inventory)에서 옵션별 입출고·품절·변경 이력 확인.
 - [진열 관리](http://127.0.0.1:3300/admin/display)에서 배너 문구·연결 상품과 추천 순서 설정, [배송비 설정](http://127.0.0.1:3300/admin/settings)에서 기본 요금과 무료 배송 기준 설정
-- [상품 목록](http://127.0.0.1:3300/products) → 상세 → [장바구니](http://127.0.0.1:3300/cart). 바로 구매 또는 선택 주문 → 주문서 → 결제 대기. 테스트 정보만 입력하세요. 실재고는 유지하며 15분 동안 예약 수량을 제외하고 판매합니다. 장바구니는 결제 전까지 보존합니다.
+- [상품 목록](http://127.0.0.1:3300/products) → 상세 → [장바구니](http://127.0.0.1:3300/cart). 바로 구매 또는 선택 주문 → 주문서 → 결제 대기. 테스트 정보만 입력하세요. 15분 내 결제를 시작하세요. 승인 시 실재고 차감, 실패·만료 시 예약 해제, 전액 취소 확정 시 재고 복원이 적용됩니다.
+- 로컬 기본 결제창: 승인 성공 / 거절 / 승인 후 응답 유실. 유실 시 중복 결제를 막고 60초 후부터 자동 조회합니다. [결제 내역](http://127.0.0.1:3300/admin/payments) · [결제 대사](http://127.0.0.1:3300/admin/reconciliation)에서 수동 조회도 가능합니다.
+- 토스페이먼츠 결제창: 루트의 git 제외 파일 `.env.local`에 동일 상점의 API 개별 연동 키 `TOSS_CLIENT_KEY=test_ck_…`, `TOSS_SECRET_KEY=test_sk_…`를 설정하고 로컬 서버를 재시작합니다. 시크릿 키는 서버에서만 사용합니다. 실키는 거부하며 로컬 외에서는 키가 없으면 결제를 비활성화합니다.
+- 웹훅 연동 테스트 시 결제사에 테스트 서버의 HTTPS 경로 `/api/shop/payments/webhook`을 PAYMENT_STATUS_CHANGED 대상으로 등록합니다. localhost에는 외부 웹훅이 전달되지 않습니다. PG 응답 미확정 시 재고를 임의로 풀지 않습니다. 결제 환경을 전환하기 전에 미확정 건을 먼저 처리하세요.
+- [배송 관리](http://127.0.0.1:3300/admin/shipments) → 상품 준비 → 운송장 등록 → 배송 완료 또는 고객 수령 확인. 실제 택배 연동은 없으며 발송 전까지만 즉시 취소할 수 있습니다.
+- [교환·반품 관리](http://127.0.0.1:3300/admin/claims) → 회수 송장 → 검수 → 환불 또는 재발송. 한 번에 한 옵션씩 신청합니다. 동일가 교환은 재고를 예약하고, 반품은 상품 단가 × 수량으로 계산합니다. 전량 반품 마지막 건에는 최초 배송비를 더합니다. 테스트 회수비는 0원입니다.
+- [고객센터](http://127.0.0.1:3300/support) · [문의 답변](http://127.0.0.1:3300/admin/inquiries) · [Mailpit 주문 알림](http://127.0.0.1:18025). 실제 운영 전 사업자·반품지·배송비 정책, PG 계약과 웹훅, SMTP 수신을 별도로 점검하세요.
 - [배송지](http://127.0.0.1:3300/my/addresses) · [내 주문](http://127.0.0.1:3300/my/orders) · [비회원 조회](http://127.0.0.1:3300/guest-order) (주문번호 + Mailpit 인증) · [관리자 주문 검색](http://127.0.0.1:3300/admin/orders)
 - `./scripts/docs.sh`로 격리 DB에서 주문 API·권한·가격 변경·롤백, 동일 키 100회, 재고 10개에 100건 경쟁, 만료 재실행을 검증하고 API와 데이터 모델을 생성합니다.
-- 로컬 웹 실행 중 `./scripts/test-orders.sh`로 임시 MariaDB·Mailpit·Spring Boot에서 회원 및 비회원 주문, 이메일 인증과 배송지 변경을 PC·모바일로 검증합니다.
+- 로컬 웹 실행 중 `./scripts/test-orders.sh`로 임시 MariaDB·Mailpit·Spring Boot에서 회원 및 비회원 주문, 이메일 인증, 배송지 변경, 운송장 등록, 수령, 부분 환불, 문의 답변을 PC·모바일로 검증합니다.
 - Chrome 및 로컬 서버 실행 후 frontend에서 `npm run test:admin-ui`, `npm run test:shop-ui`로 PC·모바일을 검사합니다. 고객 테스트는 재고가 있는 판매 상품 1개 이상이 필요하며 별도 비회원 세션에서 실행됩니다.
+
+## 상품 이미지
+
+- S3 `seungjuh` (ap-northeast-2): 로컬 실행 스크립트는 `makershop-local/products/`, 운영 Compose는 `makershop/products/` 아래에 JPEG를 저장합니다. 브라우저는 `https://storage.seungjuh.com/{imageKey}`에서 직접 조회합니다.
+- 로컬은 AWS SDK 기본 자격 증명 체인을 사용합니다. 운영은 실행 역할 또는 비공개 환경 변수 `MAKERSHOP_AWS_ACCESS_KEY_ID`, `MAKERSHOP_AWS_SECRET_ACCESS_KEY`, 필요 시 `MAKERSHOP_AWS_SESSION_TOKEN`을 사용합니다. 업로드 권한은 해당 환경의 객체 경로에만 `s3:PutObject`를 부여하세요. 브라우저에는 AWS 키를 전달하지 않습니다.
+- 기존 DB 업그레이드 전 백업하고 이전 버전의 쓰기를 중지하세요. Flyway V7~V9에서 기존 JPEG를 업로드하고 CloudFront 원본 대조 후 BLOB 컬럼을 제거합니다. 실패 시 원인과 DB 상태를 확인한 뒤 재시도합니다. 이미지 URL은 초안도 공개 접근 가능하므로 상품용 공개 이미지에만 사용합니다.
 
 ## 컨테이너 실행
 
@@ -28,7 +47,7 @@ Docker Compose가 설치된 환경에서 루트에 비공개 .env 파일을 만�
 DB_PASSWORD, ROOT_PASSWORD에 서로 다른 임의의 비밀번호를, ADMIN_EMAIL에 관리자 연락처를 설정합니다.
 
 ```sh
-docker compose up -d --build
+PRODUCT_PREFIX=makershop-local docker compose up -d --build
 curl http://127.0.0.1:13300/api/store
 ```
 
@@ -65,7 +84,6 @@ Springdoc은 테스트 클래스패스에서만 실행됩니다. 공개 API의 �
 실제 고객 정보, 비밀번호, 토큰을 예시나 커밋 제목에 넣지 마세요.
 
 - API와 컬럼, 외래 키, Compose 의존성, 페이지 목록은 매번 전체를 재생성합니다.
-- 최근 25개 커밋에서 추가/수정/삭제된 파일 수와 GitHub 링크를 표시합니다.
 - 결정 근거는 [ADR 목록](docs/adr.json)에 기록합니다. 문자열 검사는 참고용이며 의미상 타당성을 보장하지 않습니다.
   또는 커밋 메시지 끝에 빈 줄 뒤 다음 형식의 한 줄을 넣으면 ADR로 자동 수집합니다.
   `ADR: 제목 | 배경 | 결정 | 장단점`

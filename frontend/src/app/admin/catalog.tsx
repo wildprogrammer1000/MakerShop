@@ -1,4 +1,6 @@
 'use client';
+import {compress} from '../compress';
+import { productImage } from '../product-image';
 import { useEffect, useState } from 'react';
 import './catalog.css';
 
@@ -18,7 +20,7 @@ type Product = {
   description: string;
   status: keyof typeof states;
   version: number;
-  hasImage: boolean;
+  imageKey: string | null;
 };
 type Sku = {
   id: number;
@@ -33,7 +35,6 @@ type Sku = {
 export type Data = { categories: { id: number; name: string }[]; products: Product[]; skus: Sku[] };
 type Movement = { id: number; actor: number; previous: number; stock: number; reason: string; time: string };
 const won = (n: number) => n.toLocaleString('ko-KR') + '원';
-const photo = (p: Product) => '/api/admin/products/' + p.id + '/image?v=' + p.version;
 
 export async function api<T>(path: string, method = 'GET', body?: object): Promise<T> {
   const headers = new Headers();
@@ -244,8 +245,8 @@ export default function Catalog({ mode }: { mode: CatalogMode }) {
           {rows.map(({ p, options, all }) =>
             mode === 'products' ? (
               <a className="product-row" key={p.id} href={'/admin/product?id=' + p.id}>
-                {p.hasImage ? (
-                  <img src={photo(p)} alt="" loading="lazy" />
+                {p.imageKey ? (
+                  <img src={productImage(p.imageKey)} alt="" loading="lazy" />
                 ) : (
                   <div className="placeholder">MS</div>
                 )}
@@ -384,31 +385,6 @@ function Stock({
   );
 }
 
-async function compress(file: File) {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024)
-    throw Error('10MB 이하의 JPG, PNG, WebP를 선택해 주세요.');
-  const bitmap = await createImageBitmap(file).catch(() => {
-    throw Error('이미지를 읽을 수 없어요.');
-  });
-  try {
-    const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    for (const quality of [0.88, 0.72, 0.55, 0.38]) {
-      const encoded = canvas.toDataURL('image/jpeg', quality).split(',')[1];
-      if (encoded.length <= 700000) return encoded;
-    }
-    throw Error('이미지 크기를 줄여 다시 시도해 주세요.');
-  } finally {
-    bitmap.close();
-  }
-}
-
 const empty = () => ({ id: 0, label: '', code: '', price: 0, stock: 0, reserved: 0 });
 function Editor({ data, product: p, busy, run }: Controls & { data: Data; product?: Product }) {
   const [name, setName] = useState(p?.name || '');
@@ -419,7 +395,7 @@ function Editor({ data, product: p, busy, run }: Controls & { data: Data; produc
   const [options, setOptions] = useState(p ? data.skus.filter((s) => s.productId === p.id) : [empty()]);
   const [status, setStatus] = useState<Product['status']>(p?.status || 'DRAFT');
   const [preview, setPreview] = useState(false);
-  const src = image ? 'data:image/jpeg;base64,' + image : p?.hasImage ? photo(p) : null;
+  const src = image ? 'data:image/jpeg;base64,' + image : p?.imageKey ? productImage(p.imageKey) : null;
   function change(index: number, patch: Partial<ReturnType<typeof empty>>) {
     setOptions(options.map((s, i) => (i === index ? { ...s, ...patch } : s)));
   }

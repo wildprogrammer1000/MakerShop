@@ -14,11 +14,17 @@ import static com.makerju.makershop.ShopController.Pick;
 
 @Service
 class OrderService {
+    private final FulfillmentMapper fulfillment;
     private final OrderMapper db;
     private final TransactionTemplate transactions;
     private final JsonMapper json = new JsonMapper();
 
-    OrderService(OrderMapper db,TransactionTemplate transactions) {
+    private final PaymentMapper payments;
+    private final BenefitService benefits;
+    OrderService(BenefitService benefits,FulfillmentMapper fulfillment,OrderMapper db,TransactionTemplate transactions,PaymentMapper payments) {
+        this.benefits=benefits;
+        this.payments=payments;
+        this.fulfillment=fulfillment;
         this.db=db;
         this.transactions=transactions;
     }
@@ -41,12 +47,14 @@ class OrderService {
         }
         String number=UUID.randomUUID().toString().replace("-","");
         String hash=digest(body);
+        if(member!=null) db.lockOwner(member);
         // Claim before stock checks: a retry must succeed even after the last unit was reserved.
         db.claim(number,member,scope,key.toString(),hash,body,email,subtotal);
         var claim=db.claimed(scope,key.toString());
         if (!claim.fingerprint().equals(hash)) throw error(409,"이미 제출한 주문서예요. 주문 내역을 확인해 주세요.");
         if (!number.equals(claim.number())) return claim.number();
 
+        benefits.reserve(member,number,subtotal,body.benefits());
         var policy=db.policy();
         int fee=policy.freeFrom()>0 && subtotal>=policy.freeFrom()?0:policy.fee();
         if (fee!=body.shipping()) throw error(409,"배송비가 변경됐어요. 주문서를 다시 확인해 주세요.");
@@ -57,6 +65,7 @@ class OrderService {
             db.item(number,item);
             db.hold(number,item.sku());
         }
+        fulfillment.notifyOrder(number,"주문이 접수되었습니다.");
         return number;
     }
 
@@ -65,6 +74,12 @@ class OrderService {
         for (String number:db.overdue()) {
             transactions.executeWithoutResult(tx -> {
                 if (db.expire(number)==0) return;
+                benefits.release(number);
+                var attempt=payments.latest(number);
+                if (attempt!=null && attempt.status().equals("READY")) {
+                    payments.change(attempt.attempt(),"EXPIRED",null,null,"예약 기한 만료");
+                    payments.event(attempt.attempt(),"EXPIRED");
+                }
                 for (var item:db.items(number)) {
                     if (db.release(number,item.sku())!=1 || db.restore(item)!=1)
                         throw new IllegalStateException("예약 수량 불일치: "+number);

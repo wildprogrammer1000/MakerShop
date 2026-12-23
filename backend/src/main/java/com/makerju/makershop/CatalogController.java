@@ -33,7 +33,9 @@ class CatalogController {
 
     private final CatalogMapper db;
     private final MemberMapper members;
-    CatalogController(CatalogMapper db,MemberMapper members) {
+    private final ProductImages images;
+    CatalogController(CatalogMapper db,MemberMapper members,ProductImages images) {
+        this.images=images;
         this.db=db;
         this.members=members;
     }
@@ -67,12 +69,8 @@ class CatalogController {
         members.audit(user.id(),"CATEGORY_DELETED");
     }
 
-    @GetMapping(value="/products/{id}/image",produces="image/jpeg")
-    @Operation(summary="관리자 상품 대표 이미지")
-    ResponseEntity<byte[]> image(@PathVariable long id) {
-        Photo photo=db.image(id);
-        if (photo==null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok().header("Cache-Control","private, no-store").body(photo.bytes());
+    private String upload(String value) {
+        return value==null?null:images.store(jpeg(value));
     }
 
     // Decode only bounded JPEGs and discard metadata before persisting.
@@ -95,7 +93,7 @@ class CatalogController {
 
     @PostMapping("/products") @Transactional @Operation(summary="상품·옵션 등록 및 초기 재고 기록")
     public long create(@Valid @RequestBody Edit body,@AuthenticationPrincipal Member user) {
-        db.create(body,jpeg(body.image()));
+        db.create(body,upload(body.image()));
         long id=db.insertedId();
         saveOptions(id,body,user);
         members.audit(user.id(),"PRODUCT_CREATED");
@@ -104,7 +102,7 @@ class CatalogController {
 
     @PutMapping("/products/{id}") @Transactional @Operation(summary="상품 수정·임시저장·판매 상태 변경")
     public long update(@PathVariable long id,@Valid @RequestBody Edit body,@AuthenticationPrincipal Member user) {
-        if (db.update(id,body,jpeg(body.image()))!=1) throw error(409,"상품이 변경됐어요. 새로고침 후 다시 시도해 주세요.");
+        if (db.update(id,body,upload(body.image()))!=1) throw error(409,"상품이 변경됐어요. 새로고침 후 다시 시도해 주세요.");
         saveOptions(id,body,user);
         members.audit(user.id(),"PRODUCT_"+body.status());
         return id;

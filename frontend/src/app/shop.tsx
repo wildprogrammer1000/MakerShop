@@ -1,17 +1,19 @@
 'use client';
+import { productImage } from './product-image';
 import { useEffect, useRef, useState } from 'react';
 import Orders, { type CustomerMode } from './orders';
 import { request } from './shop-api';
 import Mascot from './mascot';
 import './shop.css';
 
-type Mode = CustomerMode | 'home' | 'products' | 'search' | 'product' | 'cart';
+import { Community, communityTitles, type CommunityMode, ProductCommunity } from './community';
+type Mode = CommunityMode | CustomerMode | 'home' | 'products' | 'search' | 'product' | 'cart';
 type Card = {
   id: number;
   name: string;
   category: string;
   series: string;
-  hasImage: boolean;
+  imageKey: string | null;
   version: number;
   price: number;
   stock: number;
@@ -37,6 +39,7 @@ type Line = PickItem & {
   name: string;
   label: string;
   productId: number | null;
+  imageKey: string | null;
   stock: number;
   previousPrice: number;
 };
@@ -44,8 +47,6 @@ type Basket = { items: Line[]; shipping: Policy };
 
 const won = (value: number) => value.toLocaleString('ko-KR') + '원';
 const link = (id: number) => '/product?id=' + id;
-const imageUrl = (id: number) => '/api/shop/products/' + id + '/image';
-const photo = (p: Card) => imageUrl(p.id) + '?v=' + p.version;
 const recentKey = 'makershop:search';
 function recent(): string[] {
   try {
@@ -56,7 +57,7 @@ function recent(): string[] {
   }
 }
 function Art({ card }: { card: Card | null }) {
-  return card?.hasImage ? <img src={photo(card)} alt={card.name} /> : <Mascot />;
+  return card?.imageKey ? <img src={productImage(card.imageKey)} alt={card.name} /> : <Mascot />;
 }
 function Grid({ items }: { items: Card[] }) {
   return (
@@ -64,7 +65,11 @@ function Grid({ items }: { items: Card[] }) {
       {items.map((p) => (
         <a href={link(p.id)} key={p.id}>
           <div className="tile-art">
-            {p.hasImage ? <img loading="lazy" alt={p.name} src={photo(p)} /> : <span>사진 준비 중</span>}
+            {p.imageKey ? (
+              <img loading="lazy" alt={p.name} src={productImage(p.imageKey)} />
+            ) : (
+              <span>사진 준비 중</span>
+            )}
             {!p.stock && <em>품절</em>}
           </div>
           <div className="eyebrow">{p.series || p.category}</div>
@@ -263,7 +268,14 @@ type Controls = {
   update: (b: Basket) => void;
   quote: (items: PickItem[]) => Promise<void>;
 };
-function Product({ detail, busy, run, update, quote }: Controls & { detail: Detail }) {
+function Product({
+  detail,
+  busy,
+  run,
+  update,
+  quote,
+  member,
+}: Controls & { member: boolean; detail: Detail }) {
   const { product: p, options, shipping } = detail;
   const [sku, setSku] = useState(options.find((o) => o.stock)?.id || options[0].id);
   const [qty, setQty] = useState(1);
@@ -276,11 +288,11 @@ function Product({ detail, busy, run, update, quote }: Controls & { detail: Deta
       <div className="detail-grid">
         <button
           className="detail-art"
-          disabled={!p.hasImage}
+          disabled={!p.imageKey}
           onClick={() => zoom.current?.showModal()}
           aria-label="이미지 확대"
         >
-          {p.hasImage ? (
+          {p.imageKey ? (
             <>
               <Art card={p} />
               <span>확대 ＋</span>
@@ -367,12 +379,13 @@ function Product({ detail, busy, run, update, quote }: Controls & { detail: Deta
           )}
         </div>
       </div>
+      <ProductCommunity id={p.id} member={member} />
       {detail.related.length > 0 && <Block title="함께 보면 좋은 친구들" items={detail.related} />}
     </>
   );
 }
 
-function CartThumbnail({ productId, name }: Pick<Line, 'productId' | 'name'>) {
+function CartThumbnail({ productId, name, imageKey }: Pick<Line, 'productId' | 'name' | 'imageKey'>) {
   const [failed, setFailed] = useState(false);
   const placeholder = (
     <svg
@@ -392,10 +405,10 @@ function CartThumbnail({ productId, name }: Pick<Line, 'productId' | 'name'>) {
   if (!productId) return <span className="cart-thumb">{placeholder}</span>;
   return (
     <a className="cart-thumb" href={link(productId)} aria-label={name + ' 상세 보기'}>
-      {failed ? (
+      {failed || !imageKey ? (
         placeholder
       ) : (
-        <img src={imageUrl(productId)} alt="" loading="lazy" onError={() => setFailed(true)} />
+        <img src={productImage(imageKey)} alt="" loading="lazy" onError={() => setFailed(true)} />
       )}
     </a>
   );
@@ -444,7 +457,7 @@ function Cart({ basket, busy, run, update, quote, member }: Controls & { basket:
                     setOff(e.target.checked ? off.filter((x) => x !== row.sku) : [...off, row.sku])
                   }
                 />
-                <CartThumbnail productId={row.productId} name={row.name} />
+                <CartThumbnail imageKey={row.imageKey} productId={row.productId} name={row.name} />
                 <div>
                   {row.productId ? <a href={link(row.productId)}>{row.name}</a> : row.name}
                   <p>
@@ -601,35 +614,35 @@ export default function Shop({ mode }: { mode: Mode }) {
     role === 'ADMIN'
       ? '/admin'
       : role
-        ? '/my/profile'
+        ? '/my'
         : mode === 'cart' || mode === 'checkout'
           ? '/login?next=/' + mode
           : '/login?next=/';
   const content =
-    mode === 'home'
-      ? home && listing && <Landing home={home} list={listing} />
-      : mode === 'product'
-        ? detail && <Product detail={detail} {...controls} />
-        : mode === 'cart'
-          ? basket && <Cart basket={basket} member={!!role} {...controls} />
-          : mode !== 'products' && mode !== 'search'
-            ? customer !== undefined && <Orders mode={mode} user={customer} />
-            : home &&
-              listing && (
-                <Browse
-                  home={home}
-                  list={listing}
-                  params={new URLSearchParams(location.search)}
-                  search={mode === 'search'}
-                />
-              );
+    mode in communityTitles
+      ? customer !== undefined && <Community mode={mode as CommunityMode} member={role === 'MEMBER'} />
+      : mode === 'home'
+        ? home && listing && <Landing home={home} list={listing} />
+        : mode === 'product'
+          ? detail && <Product detail={detail} member={role === 'MEMBER'} {...controls} />
+          : mode === 'cart'
+            ? basket && <Cart basket={basket} member={!!role} {...controls} />
+            : mode !== 'products' && mode !== 'search'
+              ? customer !== undefined && <Orders mode={mode as CustomerMode} user={customer} />
+              : home &&
+                listing && (
+                  <Browse
+                    home={home}
+                    list={listing}
+                    params={new URLSearchParams(location.search)}
+                    search={mode === 'search'}
+                  />
+                );
   return (
     <main className="shop">
       <nav className="shop-top">
         <a className="shop-brand" href="/">
-          <svg width="32" height="30" viewBox="0 0 40 36" aria-hidden="true">
-            <path d="M2 34V3l18 14L38 3v31H28V22l-8 6-8-6v12Z" fill="#ed501d" />
-          </svg>
+          <img src="/logo-96.png" alt="" width={34} height={34} style={{ borderRadius: "24%", height: "auto" }} />
           MakerShop
         </a>
         <div className="shop-tools">
@@ -669,6 +682,7 @@ export default function Shop({ mode }: { mode: Mode }) {
       <footer>
         © MakerShop{' '}
         <a href={role ? '/my/orders' : '/guest-order'}>{role ? '주문 내역' : '비회원 주문 조회'}</a>{' '}
+        <a href="/notices">공지사항</a> <a href="/faq">FAQ</a> <a href="/support">고객센터</a>{' '}
         <a href="/docs">프로젝트 문서 ↗</a>
         <a href="/policies">이용약관 · 개인정보</a>
       </footer>

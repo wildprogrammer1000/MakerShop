@@ -34,7 +34,7 @@ class AccountController {
     record Change(@NotBlank @Size(max=72) String current, @NotBlank String password) {}
     record Account(String email, String nickname, String role) {}
     record SessionInfo(String csrf, Account user) {}
-    record Dashboard(long members) {}
+    record Dashboard(long members,long pendingPayments,long unshipped,long openClaims,long unanswered) {}
 
     private final MemberMapper db;
     private final CartService carts;
@@ -74,7 +74,7 @@ class AccountController {
         return ResponseEntity.badRequest().body(Map.of("message","필수 항목과 입력 형식을 확인해 주세요."));
     }
 
-    private void validatePassword(String password) {
+    void validatePassword(String password) {
         if (password.codePointCount(0, password.length()) < 8 || password.getBytes(StandardCharsets.UTF_8).length > 72)
             throw error(400,"비밀번호는 8자 이상, UTF-8 기준 72바이트 이하로 입력해 주세요.");
     }
@@ -87,7 +87,8 @@ class AccountController {
         return user == null ? null : new Account(user.email(), user.nickname(), user.role());
     }
 
-    private Account start(HttpServletRequest req, Member user) {
+    Account start(HttpServletRequest req, Member user) {
+        if(user.suspended()) throw error(403,"이용이 정지된 계정입니다.");
         carts.merge(req.getSession(),user);
         req.getSession().invalidate();
         req.getSession(true).setAttribute(SecurityConfig.KEY, new SecurityConfig.Identity(user.id(),user.version()));
@@ -227,7 +228,7 @@ class AccountController {
 
     @GetMapping("/admin/dashboard")
     @Operation(summary="관리자 대시보드 회원 수 조회")
-    Dashboard dashboard() { return new Dashboard(db.memberCount()); }
+    Dashboard dashboard() { return new Dashboard(db.memberCount(),db.pendingPayments(),db.unshipped(),db.openClaims(),db.unanswered()); }
 
     @GetMapping("/admin/audit")
     @Operation(summary="최근 계정 및 관리자 활동 100건 조회")

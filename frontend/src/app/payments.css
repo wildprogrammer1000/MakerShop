@@ -1,0 +1,43 @@
+.pay-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pay-stack summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.pay-stack form input,
+.pay-stack select {
+  width: 100%;
+  min-width: 0;
+}
+.pay-stack details form {
+  margin: 12px 0;
+}
+.pay-stack a:not(.order-card) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ms-admin .pay-search {
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  align-items: end;
+  gap: 14px;
+  margin: 0;
+}
+.ms-admin .pay-search select {
+  height: 50px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 8px;
+  background: white;
+  color: var(--ink);
+}
+.ms-admin .pay-search label {
+  min-width: 0;
+}
+.ms-admin .pay-search input:not([type='checkbox']) {
+  margin-top: 0;
+}

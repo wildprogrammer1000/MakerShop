@@ -40,7 +40,7 @@ type Decision = {
   id: string; title: string; context: string; decision: string; tradeoff: string;
   sources: string[]; verified?: boolean; commit?: string;
 };
-const sections = [['architecture','다이어그램'],['adr','ADR'],['api','API 설계서'],['model','데이터 모델'],['history','변경 이력']];
+const sections = [['architecture','다이어그램'],['adr','ADR'],['api','API 설계서'],['model','데이터 모델']];
 const repo = 'https://github.com/wildprogrammer1000/MakerShop';
 const names: Record<string,string> = { web: 'Next.js · Nginx', api: 'Spring Boot', db: 'MariaDB' };
 const json = (value: unknown) => <pre>{JSON.stringify(value, null, 2)}</pre>;
@@ -67,15 +67,33 @@ export default function Docs() {
           </div>
           <h3>상품과 옵션별 재고</h3>
           <div className="flow"><div>카테고리</div><i>→</i><div>상품 · 시리즈</div><i>→</i><div>SKU별 수량</div><i>→</i><div>입출고 원장</div></div>
-          <p>관리자 미리보기는 비공개입니다. 상품 등록·수정 시 image에는 최대 1200px JPEG를 Base64 본문으로 보냅니다.
+          <p>관리자 상품 정보는 권한을 확인합니다. 상품 등록·수정 시 image에는 최대 1200px JPEG를 Base64 본문으로 보냅니다.
             기존 옵션의 수량은 재고 조정 API에서만 변경합니다. revision이 일치하지 않으면 409로 거절합니다.</p>
+          <h3>상품 이미지 저장과 조회</h3>
+          <div className="flow"><div>관리자 JPEG</div><i>→</i><div>서버 검증 · 메타데이터 제거</div><i>→</i><div>S3 업로드</div><i>→</i><div>MariaDB · 객체 키만 저장</div></div>
+          <p>목록·상세·장바구니와 관리자 화면은 imageKey로 https://storage.seungjuh.com의 CloudFront 이미지를 직접 요청합니다. 파일 내용이 바뀌면 주소도 변경됩니다. 이미지 URL 자체는 공개되므로 비공개 자료를 업로드하지 않습니다.</p>
           <h3>탐색과 장바구니</h3>
           <div className="flow"><div>판매 중인 상품</div><i>→</i><div>옵션 선택</div><i>→</i><div>세션 / 회원 장바구니</div><i>→</i><div>가격 · 재고 · 배송비 확인</div></div>
           <p>로그인과 회원가입 시 동일 SKU의 수량을 합산합니다. 바로 구매는 장바구니를 바꾸지 않습니다. 금액 확인은 재고를 예약하거나 주문을 생성하지 않습니다.</p>
           <h3>주문 및 재고 예약</h3>
           <div className="flow"><div>주문서 · 배송지</div><i>→</i><div>요청 키 선점</div><i>→</i><div>가격 검증 · SKU 예약</div><i>→</i><div>결제 대기 → 15분 만료 · 예약 해제</div></div>
           <p>회원 또는 비회원 세션별 Idempotency-Key를 사용합니다. 같은 키와 내용은 기존 주문번호를 반환하고 다른 내용은 409로 거절합니다. 옵션을 ID 순으로 잠그고 가격·배송비·판매 상태·가능 수량을 검증합니다. 한 항목이라도 실패하면 주문과 예약 전체를 롤백합니다.</p>
-          <p>판매 가능 수량은 실재고에서 예약 수량을 뺀 값입니다. 만료 작업은 15초 간격으로 결제 대기 주문만 전환합니다. 회원은 본인 주문만, 비회원은 주문 직후 또는 주문번호와 이메일 인증 후 10분간 해당 주문만 볼 수 있습니다. 실제 결제는 아직 지원하지 않습니다.</p>
+          <p>판매 가능 수량은 실재고에서 예약 수량을 뺀 값입니다. 만료 작업은 15초 간격으로 결제 대기 주문만 전환합니다. 회원은 본인 주문만, 비회원은 주문 직후 또는 주문번호와 이메일 인증 후 10분간 해당 주문만 볼 수 있습니다. </p>
+          <h3>테스트 결제와 전액 취소</h3>
+          <div className="flow"><div>주문 금액 검증</div><i>→</i><div>승인 진행 저장</div><i>→</i><div>PG 승인 · 거래 조회</div><i>→</i><div>주문 확정 · 실재고 차감</div></div>
+          <p>로컬 모의 결제 또는 토스페이먼츠 테스트 결제창을 사용합니다. 승인 거절이 확정되면 예약을 해제합니다. 결과가 불명확하면 예약을 유지하고 중복 승인을 막습니다. 웹훅은 조회 신호로만 사용하고, 서버가 결제번호·거래 키·통화·금액과 잔액을 대조합니다.</p>
+          <div className="flow"><div>배송 전 전액 취소</div><i>→</i><div>사유 · 처리자 기록</div><i>→</i><div>PG 취소 확인</div><i>→</i><div>재고 복원</div></div>
+          <p>30초마다 재조회 시점이 지난 미확정 거래를 확인합니다. 관리자는 결제 대사 화면에서 거래를 조회하고, 미완료 취소를 동일한 멱등 키로 다시 요청할 수 있습니다.</p>
+          <h3>출고와 고객 지원</h3>
+          <div className="flow"><div>결제 완료 · 준비</div><i>→</i><div>발송 · 송장 등록</div><i>→</i><div>수령 확인</div><i>→</i><div>품목별 교환·반품 신청</div></div>
+          <p>관리자는 미발송·교환/반품·미답변 목록에서 주문으로 이동합니다. 배송 상태는 관리자 또는 수령자가 갱신합니다. 주문 문의는 본인과 관리자만 열람합니다. 주문·결제·배송·신청 처리와 문의 답변 시 알림을 저장하고 10초 주기로 전송합니다. 실패하면 5분 간격으로 최대 6회 시도합니다.</p>
+          <div className="flow"><div>반품 회수</div><i>→</i><div>검수 · 재판매 수량</div><i>→</i><div>PG 잔액 대조</div><i>→</i><div>환불 확정 · 재입고</div></div>
+          <p>동일 가격 옵션 교환은 신청 시 대체 재고를 확보하고 회수·검수 후 재발송합니다. 반품은 주문 당시 단가에 수량을 곱하고 전체 반품의 마지막 건에 최초 배송비를 포함합니다. 결과가 불명확하면 웹훅·주기적 조회·관리자 재조회로 확인합니다.</p>
+          <h3>회원 활동과 혜택</h3>
+          <div className="flow"><div>찜 · 상품 상세</div><i>→</i><div>쿠폰 · 적립금 선점</div><i>→</i><div>배송 완료 · 1% 적립</div><i>→</i><div>구매 후기 · 반품 정산</div></div>
+          <p>쿠폰은 회원당 한 번 발급합니다. 결제 실패·주문 만료·취소 시 사용한 혜택을 복원합니다. 반품은 누적 상품액에 비례해 실결제액과 적립금을 나누며 전체 반품 때 쿠폰을 해제합니다.</p>
+          <p>회원은 수령한 주문 옵션별로 후기 한 건을 작성할 수 있습니다. 사진은 S3에 저장하고 CloudFront로 제공합니다. 관리자는 후기 공개 여부, 회원 이용 상태, 혜택과 공지·FAQ를 관리합니다.</p>
+          <p>Google 인증 코드는 서버에서 교환하며, 이메일이 같아도 기존 계정에 자동 연결하지 않습니다. 로그인한 회원이 내 계정에서 직접 연결합니다.</p>
           <h3>컨테이너 의존 관계</h3>
           <p>화살표는 왼쪽 서비스가 시작할 때 필요한 대상을 가리킵니다.</p>
           {docs.graph.map(node => <div className="edge" key={node.name}>
@@ -136,13 +154,6 @@ export default function Docs() {
               <td>{[c.keyType==='PRI'?'PK':c.keyType,c.extra,c.parentTable && 'FK → '+c.parentTable+'.'+c.parentField].filter(Boolean).join(' · ') || '—'}</td>
             </tr>)}</tbody></table></div>
           </div>)}
-        </section>
-        <section id="history">
-          <h2>05　변경 이력</h2>
-          <p>최근 25개 커밋 기준입니다. 숫자는 추가 · 수정 · 삭제된 파일 수입니다.</p>
-          {docs.history.map(h => <a key={h.sha} className="commit" href={repo+'/commit/'+h.sha}>
-            <i>{h.date}　{h.sha.slice(0,7)}</i>{h.title}<span>추가 {h.counts[0]}　수정 {h.counts[1]}　삭제 {h.counts[2]}</span>
-          </a>)}
         </section>
         <footer><a href="/">← 메이커샵</a><a href="#top">맨 위로 ↑</a></footer>
       </article>

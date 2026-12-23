@@ -17,21 +17,63 @@ try {
   const order = {
     number: 'a'.repeat(32),
     buyer: '테스트',
-    status: 'EXPIRED',
+    status: 'PAID',
     total: 6000,
     created: '2026-12-01T00:00:00Z',
     expires: '2026-12-01T00:15:00Z',
   };
+  const payment = {
+    attempt: 'b'.repeat(32),
+    number: order.number,
+    amount: 6000,
+    status: 'DONE',
+    method: '카드',
+    provider: 'LOCAL',
+    created: order.created,
+    updated: order.created,
+  };
+  const ticket = {
+    number: order.number,
+    id: order.number,
+    title: '테스트',
+    state: 'OPEN',
+    created: order.created,
+  };
   const fixtures = {
+    '/api/admin/members': [
+      { id: 1, nickname: '테스트', email: 'test@example.org', balance: 300, created: order.created },
+    ],
+    '/api/admin/members/1/benefits': { coupons: [], entries: [], balance: 300 },
+    '/api/admin/content': [{ id: 1, title: '안내', body: '내용', kind: 'NOTICE', published: true }],
+    '/api/admin/promotions': [],
+    '/api/admin/reviews': [
+      {
+        id: 1,
+        name: '고양이',
+        label: '치즈',
+        stars: 5,
+        author: '회원',
+        created: order.created,
+        body: '귀여워요',
+      },
+    ],
+    '/api/admin/fulfillment/shipments': [{ ...ticket, state: 'PAID' }],
+    '/api/admin/fulfillment/claims': [{ ...ticket, state: 'REQUESTED', title: 'RETURN' }],
+    '/api/admin/fulfillment/inquiries': [ticket],
+    '/api/admin/payments': [payment],
+    ['/api/admin/payments/' + payment.attempt]: { payment, events: [], refund: null },
     '/api/admin/orders': [order],
     ['/api/admin/orders/' + order.number]: {
       order,
+      payment,
+      paymentMode: 'LOCAL',
+      inquiries: [{ id: ticket.id, question: '배송 문의' }],
       delivery: { subtotal: 3000, shipping: 3000, recipient: '테스트', street: '서울' },
       items: [{ sku: 1, name: '고양이', quantity: 1, price: 3000, label: '치즈' }],
     },
     '/api/auth/session': { user: { role: 'ADMIN', nickname: '관리자', email: 'admin@example.org' } },
     '/api/admin/catalog': catalog,
-    '/api/admin/dashboard': { members: 1 },
+    '/api/admin/dashboard': { members: 1, pendingPayments: 2 },
     '/api/admin/display': { banner: { title: '배너', subtitle: '신상품', productId: null }, featured: [1] },
     '/api/admin/settings': { fee: 3000, freeFrom: 50000 },
     '/api/admin/audit': [],
@@ -67,6 +109,16 @@ try {
     await page.setViewportSize({ width, height: 850 });
     for (const [path, ready] of [
       ['/admin', '.ms-metrics'],
+      ['/admin/members', '.community article'],
+      ['/admin/content', '.community article'],
+      ['/admin/promotions', '.community form'],
+      ['/admin/reviews', '.community article'],
+      ['/admin/shipments', '.order-row'],
+      ['/admin/claims', '.order-row'],
+      ['/admin/inquiries', '.order-row'],
+      ['/admin/payments', '.order-row'],
+      ['/admin/payments?id=' + payment.attempt, '.pay-stack h2'],
+      ['/admin/reconciliation', '.order-row'],
       ['/admin/orders', '.order-row'],
       ['/admin/order?id=' + order.number, '.receipt'],
       ['/admin/products', '.product-row'],
@@ -79,6 +131,7 @@ try {
     ]) {
       await page.goto('http://127.0.0.1:3300' + path);
       await page.locator(ready).first().waitFor();
+      if (path === '/admin/members') await page.getByText('회원 상세').click();
       if (path === '/admin/inventory' || path === '/my/profile')
         await page.locator('summary').first().click();
       if (width === 390 && path === '/admin') {

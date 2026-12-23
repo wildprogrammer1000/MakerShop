@@ -54,5 +54,33 @@
     "decision":"회원 또는 비회원 세션과 요청 키의 유일성 및 요청 본문 해시로 재시도를 식별한다. SKU 순서대로 잠그고 조건부 UPDATE로 예약량만 증가한다. 주문 당시 가격과 배송지를 복사하고 만료 상태 전환에 성공한 트랜잭션만 예약을 해제한다.",
     "tradeoff":"별도 분산 락 없이 동작하지만 인기 옵션은 DB에서 대기한다. 15분 경과 후 다음 만료 작업까지 해제가 지연될 수 있다. 비회원 키는 세션 안에서만 유효하다.",
     "evidence":{"backend/src/main/resources/db/migration/V6__orders.sql":"UNIQUE(customer_scope,request_key)","backend/src/main/java/com/makerju/makershop/OrderMapper.java":"stock-reserved>=#{quantity}","backend/src/main/java/com/makerju/makershop/OrderService.java":"db.expire(number)"}
+  },
+  {
+    "id":"009", "title":"상품 이미지는 S3에 저장하고 CloudFront에서 직접 제공한다",
+    "context":"이미지 바이너리가 DB 백업과 API 응답 부하를 키우며 로컬 테스트 파일과 운영 상품을 분리해야 한다.",
+    "decision":"seungjuh 버킷에서 makershop-local/products/와 makershop/products/를 구분한다. 서버가 정제한 JPEG의 SHA-256으로 키를 만들고 DB에는 키만 저장한다. 기존 파일은 CloudFront 응답과 원본이 일치할 때만 이전한다.",
+    "tradeoff":"파일 변경 시 URL이 바뀌어 캐시를 무효화할 필요가 없다. 이미지 URL은 공개되며 DB 롤백 또는 교체 후 참조되지 않는 객체는 별도 정리가 필요하다.",
+    "evidence":{"backend/src/main/java/com/makerju/makershop/ProductImages.java":"seungjuh","scripts/local.sh":"makershop-local","frontend/src/app/product-image.ts":"https://storage.seungjuh.com/"}
+  },
+  {
+    "id":"010", "title":"PG 호출 전후의 트랜잭션을 분리하고 거래 조회로 결과를 확정한다",
+    "context":"결제사 승인과 DB 커밋은 하나의 트랜잭션이 아니다. 응답 유실과 중복 웹훅에도 결제·재고 처리는 한 번이어야 한다.",
+    "decision":"주문 행을 잠가 승인·취소 진행 상태를 먼저 커밋한다. 결제 시도별 멱등 키로 PG를 호출하고, 처리 상태를 다시 잠가 검증한 결과만 반영한다. 불명확하면 자동 대사 또는 관리자 재조회로 확인한다.",
+    "tradeoff":"PG 통신 중 DB 연결을 점유하지 않지만 미확정 주문은 예약 기한이 지나도 재고를 유지한다. 취소 재전송은 관리자가 확인한다.",
+    "evidence":{"backend/src/main/java/com/makerju/makershop/PaymentService.java":"pg.confirm(claimed)","backend/src/main/java/com/makerju/makershop/TestGateway.java":"Idempotency-Key","backend/src/main/resources/db/migration/V10__test_payments.sql":"UNIQUE(attempt,event_type)"}
+  },
+  {
+    "id":"011", "title":"발송과 취소는 주문으로 직렬화하고, 반품과 교환은 품목 단위로 기록한다",
+    "context":"발송 중 취소나 부분 반품을 전액 취소처럼 처리하면 상품과 재고, 결제 잔액이 어긋난다.",
+    "decision":"동일한 주문 행 잠금으로 발송과 취소의 선행 조건을 검증한다. 교환 옵션은 신청 시 예약하고 반려·철회 시 해제한다. 반품은 검수 후 신청별 멱등 키로 환불하고 PG 취소 항목과 잔액이 일치할 때 재판매 수량만 복원한다. 이메일은 업무와 함께 DB에 기록하고 별도 작업으로 전송한다.",
+    "tradeoff":"한 주문에 진행 중인 신청은 한 건으로 제한한다. 회수와 배송은 수동 확인하며 메일 발송 직후 서버가 중단되면 같은 알림이 재전송될 수 있다.",
+    "evidence":{"backend/src/main/java/com/makerju/makershop/FulfillmentService.java":"payments.lock(n)","backend/src/main/java/com/makerju/makershop/TestGateway.java":"claim.balance()-claim.amount()","backend/src/main/java/com/makerju/makershop/OrderNotifications.java":"db.take(n.id())"}
+  },
+  {
+    "id":"012", "title":"회원 혜택은 주문 시 선점하고 누적 반품액에 따라 정산한다",
+    "context":"같은 쿠폰의 동시 사용과 분할 환불 시 원 단위 오차로 결제 잔액과 적립금이 달라질 수 있다.",
+    "decision":"회원 잠금과 조건부 쿠폰 갱신, 고유 원장 키로 중복 사용을 막는다. 반품 전후 누적 상품액의 할인 배분 차액으로 실환불액과 적립금 복원액을 구한다. 마지막 반품 때 배송비와 쿠폰을 복원한다.",
+    "tradeoff":"회원 단위로 쓰기가 직렬화된다. 이미 사용한 구매 적립금을 회수하면 잔액이 음수가 될 수 있다. 복원된 적립금은 새 지급일 기준으로 만료된다.",
+    "evidence":{"backend/src/main/java/com/makerju/makershop/BenefitService.java":"db.use(","backend/src/main/resources/db/migration/V13__membership.sql":"UNIQUE(member_id,reference_key)"}
   }
 ]

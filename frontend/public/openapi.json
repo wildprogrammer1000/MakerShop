@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MakerShop API",
-    "version": "1013473"
+    "version": "ff2e76c"
   },
   "servers": [
     {
@@ -70,13 +70,147 @@
         }
       }
     },
+    "/api/me/wishlist/{id}": {
+      "put": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "판매 중인 상품 찜",
+        "operationId": "wish",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "찜 해제",
+        "operationId": "remove",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/reviews/{id}": {
+      "put": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "내 리뷰 수정",
+        "operationId": "edit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Write"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "내 리뷰 삭제",
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/addresses/{id}": {
       "put": {
         "tags": [
           "order-controller"
         ],
         "summary": "내 배송지 수정 및 기본 배송지 지정",
-        "operationId": "edit",
+        "operationId": "edit_1",
         "parameters": [
           {
             "name": "id",
@@ -119,7 +253,7 @@
           "order-controller"
         ],
         "summary": "배송지 삭제 · 남은 기본 배송지 자동 지정",
-        "operationId": "delete",
+        "operationId": "delete_1",
         "parameters": [
           {
             "name": "id",
@@ -191,6 +325,48 @@
         }
       }
     },
+    "/api/admin/reviews/{id}": {
+      "put": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "리뷰 숨김 또는 공개",
+        "operationId": "hide",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Toggle"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/products/{id}": {
       "put": {
         "tags": [
@@ -227,6 +403,48 @@
                 "schema": {
                   "type": "integer",
                   "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/members/{id}": {
+      "put": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "회원 이용 정지·해제 및 기존 로그인 만료",
+        "operationId": "suspend",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Toggle"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
                 }
               }
             }
@@ -277,6 +495,78 @@
         }
       }
     },
+    "/api/admin/content/{id}": {
+      "put": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "공지·FAQ 수정 및 공개 설정",
+        "operationId": "revise",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Article"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "공지·FAQ 삭제",
+        "operationId": "erase",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/categories/{id}": {
       "put": {
         "tags": [
@@ -316,7 +606,7 @@
           "catalog-controller"
         ],
         "summary": "미사용 카테고리 삭제",
-        "operationId": "remove",
+        "operationId": "remove_1",
         "parameters": [
           {
             "name": "id",
@@ -366,6 +656,133 @@
         }
       }
     },
+    "/api/shop/payments/{id}/cancel": {
+      "post": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "본인 배송 전 주문 전액 취소",
+        "operationId": "cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cancellation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shop/payments/{id}/abandon": {
+      "post": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "승인 요청 전 인증 이탈 · 예약 기한 내 재시도 가능",
+        "operationId": "abandon",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shop/payments/webhook": {
+      "post": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "결제 상태 변경 알림 · 본문을 신뢰하지 않고 PG API 재조회",
+        "operationId": "webhook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Hook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/shop/payments/confirm": {
+      "post": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "금액과 소유권 검증 후 결제 승인 · 동일 승인 재호출 방지",
+        "operationId": "approve",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Approval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/shop/orders": {
       "post": {
         "tags": [
@@ -404,6 +821,189 @@
                   "additionalProperties": {
                     "type": "string"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shop/orders/{n}/received": {
+      "post": {
+        "tags": [
+          "fulfillment-controller"
+        ],
+        "summary": "구매자 수령 확인",
+        "operationId": "receive",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shop/orders/{n}/inquiries": {
+      "post": {
+        "tags": [
+          "fulfillment-controller"
+        ],
+        "summary": "본인 주문 비공개 문의 등록",
+        "operationId": "ask",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Message"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shop/orders/{n}/claims": {
+      "post": {
+        "tags": [
+          "fulfillment-controller"
+        ],
+        "summary": "품목별 부분 반품 또는 동일가 옵션 교환 신청",
+        "operationId": "apply",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Application"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shop/orders/{n}/claims/{id}/withdraw": {
+      "post": {
+        "tags": [
+          "fulfillment-controller"
+        ],
+        "summary": "회수 전 신청 철회 및 교환 재고 해제",
+        "operationId": "withdraw",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shop/orders/{number}/payment": {
+      "post": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "테스트 결제창 준비 · 서버 주문 금액과 시도 번호",
+        "operationId": "start",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Window"
                 }
               }
             }
@@ -479,6 +1079,56 @@
         }
       }
     },
+    "/api/me/reviews": {
+      "get": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "리뷰 작성 가능한 구매 내역과 내 리뷰",
+        "operationId": "mine",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reviews"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "수령한 주문 옵션별 구매 인증 리뷰 작성",
+        "operationId": "add",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Write"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/password": {
       "post": {
         "tags": [
@@ -531,7 +1181,7 @@
           "order-controller"
         ],
         "summary": "배송지 등록 · 첫 배송지는 기본으로 지정",
-        "operationId": "add",
+        "operationId": "add_1",
         "requestBody": {
           "content": {
             "application/json": {
@@ -707,6 +1357,81 @@
         }
       }
     },
+    "/api/auth/google": {
+      "get": {
+        "tags": [
+          "google-login"
+        ],
+        "summary": "Google 로그인 설정 및 연동 상태",
+        "operationId": "status",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "google-login"
+        ],
+        "summary": "Google 로그인 또는 현재 회원의 Google 연동 시작",
+        "operationId": "begin",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google/join": {
+      "post": {
+        "tags": [
+          "google-login"
+        ],
+        "summary": "Google 신규 회원 약관 동의 및 가입",
+        "operationId": "join",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Join"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/admin/verify": {
       "post": {
         "tags": [
@@ -762,6 +1487,100 @@
         }
       }
     },
+    "/api/admin/promotions": {
+      "get": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "쿠폰 발급 및 사용 현황",
+        "operationId": "campaigns",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Coupon"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "정액 할인 쿠폰 생성",
+        "operationId": "campaign",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Campaign"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/promotions/{id}/issue/{owner}": {
+      "post": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "회원당 1회 쿠폰 지급",
+        "operationId": "issue",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/products": {
       "post": {
         "tags": [
@@ -787,6 +1606,321 @@
                 "schema": {
                   "type": "integer",
                   "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/payments/{id}/reconcile": {
+      "post": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "PG 거래 재조회 · 취소 미완료 시 동일 멱등 키로 취소 재시도",
+        "operationId": "check",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/payments/{id}/cancel": {
+      "post": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "관리자 전액 취소 및 사유 기록",
+        "operationId": "cancelAdmin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cancellation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{n}/ship": {
+      "post": {
+        "tags": [
+          "fulfillment-controller"
+        ],
+        "summary": "결제 완료 주문 발송 · 택배사와 운송장 등록",
+        "operationId": "ship",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Parcel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{n}/pack": {
+      "post": {
+        "tags": [
+          "fulfillment-controller"
+        ],
+        "summary": "상품 준비 시작 · 송장 등록 전까지 취소 가능",
+        "operationId": "pack",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{n}/inquiries/{id}": {
+      "post": {
+        "tags": [
+          "fulfillment-controller"
+        ],
+        "summary": "주문 문의 답변 및 고객 알림",
+        "operationId": "answer",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Message"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{n}/delivered": {
+      "post": {
+        "tags": [
+          "fulfillment-controller"
+        ],
+        "summary": "관리자 배송 완료 확인",
+        "operationId": "delivered",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/orders/{n}/claims/{id}": {
+      "post": {
+        "tags": [
+          "fulfillment-controller"
+        ],
+        "summary": "반려·회수·검수·재발송·교환 완료·반품 환불 및 대사",
+        "operationId": "process",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Step"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/members/{id}/points": {
+      "post": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "사유 및 요청 키로 적립금 지급·차감",
+        "operationId": "adjust",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Points"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
                 }
               }
             }
@@ -833,7 +1967,7 @@
           "catalog-controller"
         ],
         "summary": "재고 조정 및 사유·작업자 기록",
-        "operationId": "adjust",
+        "operationId": "adjust_1",
         "parameters": [
           {
             "name": "id",
@@ -858,6 +1992,59 @@
         "responses": {
           "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/admin/content": {
+      "get": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "공지·FAQ 관리",
+        "operationId": "posts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Post"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "공지·FAQ 등록",
+        "operationId": "publish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Article"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
           }
         }
       }
@@ -892,7 +2079,7 @@
           "account-controller"
         ],
         "summary": "회원 탈퇴 및 계정 삭제",
-        "operationId": "withdraw",
+        "operationId": "withdraw_1",
         "requestBody": {
           "content": {
             "application/json": {
@@ -914,7 +2101,7 @@
           "account-controller"
         ],
         "summary": "내 닉네임 변경",
-        "operationId": "edit_1",
+        "operationId": "edit_2",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1071,13 +2258,13 @@
         }
       }
     },
-    "/api/shop/products/{id}/image": {
+    "/api/shop/products/{id}/reviews": {
       "get": {
         "tags": [
-          "shop-controller"
+          "community-controller"
         ],
-        "summary": "판매 중 상품 이미지",
-        "operationId": "image",
+        "summary": "공개 구매 인증 리뷰",
+        "operationId": "visible",
         "parameters": [
           {
             "name": "id",
@@ -1093,10 +2280,12 @@
           "200": {
             "description": "OK",
             "content": {
-              "image/jpeg": {
+              "*/*": {
                 "schema": {
-                  "type": "string",
-                  "format": "byte"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Review"
+                  }
                 }
               }
             }
@@ -1156,13 +2345,61 @@
         }
       }
     },
+    "/api/shop/content": {
+      "get": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "공개 공지·FAQ",
+        "operationId": "content",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Post"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/wishlist": {
+      "get": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "내 찜 목록",
+        "operationId": "wishes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Wish"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/orders": {
       "get": {
         "tags": [
           "order-controller"
         ],
         "summary": "본인 주문 목록 · 페이지당 20건 + 다음 페이지 확인용 1건",
-        "operationId": "mine",
+        "operationId": "mine_1",
         "parameters": [
           {
             "name": "page",
@@ -1185,6 +2422,27 @@
                   "items": {
                     "$ref": "#/components/schemas/Summary"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/benefits": {
+      "get": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "내 쿠폰·적립금 잔액과 최근 원장",
+        "operationId": "wallet",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wallet"
                 }
               }
             }
@@ -1235,21 +2493,56 @@
         }
       }
     },
-    "/api/admin/products/{id}/image": {
+    "/api/auth/google/callback": {
       "get": {
         "tags": [
-          "catalog-controller"
+          "google-login"
         ],
-        "summary": "관리자 상품 대표 이미지",
-        "operationId": "image_1",
+        "summary": "서버에서 Google 인증 코드 교환 · 검증된 계정만 허용",
+        "operationId": "callback",
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
-            "required": true,
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/admin/reviews": {
+      "get": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "숨김 포함 리뷰 관리",
+        "operationId": "reviews",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
-              "format": "int64"
+              "format": "int32",
+              "default": 1
             }
           }
         ],
@@ -1257,10 +2550,126 @@
           "200": {
             "description": "OK",
             "content": {
-              "image/jpeg": {
+              "*/*": {
                 "schema": {
-                  "type": "string",
-                  "format": "byte"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Review"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/payments": {
+      "get": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "결제·대사 목록 · 결제번호, 주문번호, 기간(한국 시간), 상태, 확인 필요 필터",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "review",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "default": "2000-01-01"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "default": "2099-12-31"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Payment"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/payments/{id}": {
+      "get": {
+        "tags": [
+          "payment-controller"
+        ],
+        "summary": "결제 상세, 검증한 이벤트 및 전액 취소 기록",
+        "operationId": "history_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
                 }
               }
             }
@@ -1353,6 +2762,154 @@
         }
       }
     },
+    "/api/admin/members": {
+      "get": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "회원 검색 및 주문·잔액 현황",
+        "operationId": "users",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Customer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/members/{id}/benefits": {
+      "get": {
+        "tags": [
+          "community-controller"
+        ],
+        "summary": "회원별 혜택 내역",
+        "operationId": "wallet_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wallet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/fulfillment/{queue}": {
+      "get": {
+        "tags": [
+          "fulfillment-controller"
+        ],
+        "summary": "배송·교환/반품·문의 업무 목록",
+        "operationId": "list_1",
+        "parameters": [
+          {
+            "name": "queue",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "waiting",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Ticket"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/dashboard": {
       "get": {
         "tags": [
@@ -1425,7 +2982,7 @@
           "shop-controller"
         ],
         "summary": "장바구니 옵션 삭제",
-        "operationId": "delete_1",
+        "operationId": "delete_2",
         "parameters": [
           {
             "name": "sku",
@@ -1521,6 +3078,9 @@
           "previousPrice": {
             "type": "integer",
             "format": "int32"
+          },
+          "imageKey": {
+            "type": "string"
           }
         }
       },
@@ -1543,6 +3103,48 @@
         "required": [
           "fee",
           "freeFrom"
+        ]
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Write": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "stars": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 5,
+            "minimum": 1
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          },
+          "photo": {
+            "type": "string",
+            "maxLength": 700000,
+            "minLength": 0
+          },
+          "clear": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "body"
         ]
       },
       "AddressEdit": {
@@ -1620,6 +3222,17 @@
             "type": "boolean"
           }
         }
+      },
+      "Toggle": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value"
+        ]
       },
       "Edit": {
         "type": "object",
@@ -1753,6 +3366,33 @@
           "featured"
         ]
       },
+      "Article": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "NOTICE|FAQ"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 0
+          },
+          "published": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "body",
+          "kind",
+          "title"
+        ]
+      },
       "CategoryName": {
         "type": "object",
         "properties": {
@@ -1828,6 +3468,99 @@
           }
         }
       },
+      "Cancellation": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "Payment": {
+        "type": "object",
+        "properties": {
+          "attempt": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "string"
+          }
+        }
+      },
+      "Hook": {
+        "type": "object",
+        "properties": {
+          "eventType": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/HookData"
+          }
+        }
+      },
+      "HookData": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "paymentKey": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Approval": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "[a-f0-9]{32}"
+          },
+          "paymentKey": {
+            "type": "string",
+            "pattern": "[a-zA-Z0-9_=-]{1,200}"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "orderId",
+          "paymentKey"
+        ]
+      },
       "Address": {
         "type": "object",
         "properties": {
@@ -1875,6 +3608,9 @@
             "type": "string",
             "maxLength": 200,
             "minLength": 0
+          },
+          "benefits": {
+            "$ref": "#/components/schemas/Use"
           }
         },
         "required": [
@@ -1885,6 +3621,144 @@
           "note",
           "shipping"
         ]
+      },
+      "Use": {
+        "type": "object",
+        "properties": {
+          "coupon": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "discount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "points": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "RETURN|EXCHANGE"
+          },
+          "sku": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": 0
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": 0
+          },
+          "replacement": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "kind",
+          "reason"
+        ]
+      },
+      "Claim": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "carrier": {
+            "type": "string"
+          },
+          "tracking": {
+            "type": "string"
+          },
+          "replacementCarrier": {
+            "type": "string"
+          },
+          "replacementTracking": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "balance": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sku": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "replacement": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "label": {
+            "type": "string"
+          },
+          "restock": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "created": {
+            "type": "string"
+          }
+        }
+      },
+      "Window": {
+        "type": "object",
+        "properties": {
+          "payment": {
+            "$ref": "#/components/schemas/Payment"
+          },
+          "clientKey": {
+            "type": "string"
+          }
+        }
       },
       "Lookup": {
         "type": "object",
@@ -2027,6 +3901,131 @@
           "password"
         ]
       },
+      "Join": {
+        "type": "object",
+        "properties": {
+          "nickname": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 72,
+            "minLength": 0
+          },
+          "terms": {
+            "type": "boolean"
+          },
+          "privacy": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nickname",
+          "password"
+        ]
+      },
+      "Campaign": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 0
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000
+          },
+          "minimum": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 100000000,
+            "minimum": 0
+          },
+          "expires": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "expires",
+          "title"
+        ]
+      },
+      "Parcel": {
+        "type": "object",
+        "properties": {
+          "carrier": {
+            "type": "string",
+            "pattern": "CJ대한통운|우체국택배|한진택배|롯데택배|로젠택배"
+          },
+          "tracking": {
+            "type": "string",
+            "pattern": "[0-9]{8,20}"
+          }
+        },
+        "required": [
+          "carrier",
+          "tracking"
+        ]
+      },
+      "Step": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parcel": {
+            "$ref": "#/components/schemas/Parcel"
+          },
+          "restock": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "Points": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "delta": {
+            "type": "integer",
+            "format": "int64",
+            "maximum": 10000000,
+            "minimum": -10000000
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "key",
+          "reason"
+        ]
+      },
       "Adjustment": {
         "type": "object",
         "properties": {
@@ -2097,8 +4096,8 @@
           "series": {
             "type": "string"
           },
-          "hasImage": {
-            "type": "boolean"
+          "imageKey": {
+            "type": "string"
           },
           "version": {
             "type": "integer",
@@ -2175,6 +4174,44 @@
           }
         }
       },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "product": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "stars": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "body": {
+            "type": "string"
+          },
+          "photo": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "created": {
+            "type": "string"
+          }
+        }
+      },
       "Delivery": {
         "type": "object",
         "properties": {
@@ -2206,6 +4243,31 @@
           "shipping": {
             "type": "integer",
             "format": "int32"
+          },
+          "discount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "points": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Inquiry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
           }
         }
       },
@@ -2223,6 +4285,79 @@
             "items": {
               "$ref": "#/components/schemas/Item"
             }
+          },
+          "payment": {
+            "$ref": "#/components/schemas/Payment"
+          },
+          "paymentMode": {
+            "type": "string"
+          },
+          "packing": {
+            "type": "boolean"
+          },
+          "shipment": {
+            "$ref": "#/components/schemas/Shipment"
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "inquiries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Inquiry"
+            }
+          },
+          "refunds": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Split"
+            }
+          }
+        }
+      },
+      "Shipment": {
+        "type": "object",
+        "properties": {
+          "carrier": {
+            "type": "string"
+          },
+          "tracking": {
+            "type": "string"
+          },
+          "sent": {
+            "type": "string"
+          },
+          "delivered": {
+            "type": "string"
+          }
+        }
+      },
+      "Split": {
+        "type": "object",
+        "properties": {
+          "cash": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "credit": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "debit": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "restore": {
+            "type": "boolean"
           }
         }
       },
@@ -2246,6 +4381,9 @@
             "type": "string"
           },
           "expires": {
+            "type": "string"
+          },
+          "deliveryStage": {
             "type": "string"
           }
         }
@@ -2279,6 +4417,148 @@
           }
         }
       },
+      "Post": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "updated": {
+            "type": "string"
+          }
+        }
+      },
+      "Wish": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "imageKey": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Purchase": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "Reviews": {
+        "type": "object",
+        "properties": {
+          "eligible": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Purchase"
+            }
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          }
+        }
+      },
+      "Coupon": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minimum": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expires": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
+      "Entry": {
+        "type": "object",
+        "properties": {
+          "delta": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string"
+          }
+        }
+      },
+      "Wallet": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "coupons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Coupon"
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            }
+          }
+        }
+      },
       "SessionInfo": {
         "type": "object",
         "properties": {
@@ -2287,6 +4567,92 @@
           },
           "user": {
             "$ref": "#/components/schemas/Account"
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        }
+      },
+      "History": {
+        "type": "object",
+        "properties": {
+          "payment": {
+            "$ref": "#/components/schemas/Payment"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "refund": {
+            "$ref": "#/components/schemas/Refund"
+          },
+          "shipped": {
+            "type": "boolean"
+          },
+          "returned": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Refund": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "requested": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Customer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "email": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "created": {
+            "type": "string"
+          },
+          "orders": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "balance": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -2321,10 +4687,46 @@
           }
         }
       },
+      "Ticket": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          }
+        }
+      },
       "Dashboard": {
         "type": "object",
         "properties": {
           "members": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pendingPayments": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unshipped": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "openClaims": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unanswered": {
             "type": "integer",
             "format": "int64"
           }
@@ -2392,8 +4794,8 @@
             "type": "integer",
             "format": "int32"
           },
-          "hasImage": {
-            "type": "boolean"
+          "imageKey": {
+            "type": "string"
           }
         }
       },
@@ -2429,25 +4831,6 @@
           "reserved": {
             "type": "integer",
             "format": "int32"
-          }
-        }
-      },
-      "Event": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "actor": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "action": {
-            "type": "string"
-          },
-          "time": {
-            "type": "string"
           }
         }
       },

@@ -427,7 +427,7 @@
     font-size: clamp(18px, 5.6vw, 26px);
     gap: 5px;
   }
-  .shop-brand svg {
+  .shop-brand img {
     width: 24px;
   }
   .shop-top > a:last-child {

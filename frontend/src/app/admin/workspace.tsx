@@ -6,9 +6,20 @@ import type { Data } from './catalog';
 import './workspace.css';
 
 const paths = {
+  members: 'M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21a8 7 0 0 1 16 0M18 4a4 4 0 0 1 0 8',
+  reviews: 'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z',
+  promotions: 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM14 6v2m0 3v2m0 3v2',
+  content: 'M4 3h16v18H4zM8 8h8M8 12h8M8 16h5',
+  shipments:
+    'M2 5h12v12H2zM14 9h4l4 5v3h-8M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  claims: 'M3 8h13a5 5 0 0 1 0 10H9M8 3 3 8l5 5',
+  inquiries: 'M3 4h18v13H9l-6 4zM7 9h10M7 13h6',
+  payments: 'M3 5h18v14H3zM3 10h18M6 15h4',
+  reconciliation: 'M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6M21 13a9 9 0 0 1-16 5l-2-3m0 6v-6h6',
   orders: 'M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 13h4',
   display: 'M3 4h18v16H3zM3 11h18M11 11v9',
-  settings: 'M2 5h12v12H2zM14 9h4l4 5v3h-8M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  settings:
+    'M2 5h12v12H2zM14 9h4l4 5v3h-8M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   dashboard: 'M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z',
   products: 'M12 2 2.5 7v10l9.5 5 9.5-5V7L12 2ZM3 7l9 5 9-5M12 12v10M7 5l9.5 5',
   categories: 'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18',
@@ -53,9 +64,28 @@ const groups = [
     ],
   ],
   [
-    '운영 관리',
+    '주문·결제',
     [
       ['orders', '주문 관리', '/admin/orders'],
+      ['shipments', '배송 관리', '/admin/shipments'],
+      ['claims', '교환·반품', '/admin/claims'],
+      ['inquiries', '주문 문의', '/admin/inquiries'],
+      ['payments', '결제 내역', '/admin/payments'],
+      ['reconciliation', '결제 대사', '/admin/reconciliation'],
+    ],
+  ],
+  [
+    '회원·혜택',
+    [
+      ['members', '회원 관리', '/admin/members'],
+      ['reviews', '리뷰 관리', '/admin/reviews'],
+      ['promotions', '쿠폰 관리', '/admin/promotions'],
+      ['content', '공지·FAQ', '/admin/content'],
+    ],
+  ],
+  [
+    '운영 관리',
+    [
       ['display', '진열 관리', '/admin/display'],
       ['settings', '배송비 설정', '/admin/settings'],
       ['audit', '활동 기록', '/admin/audit'],
@@ -220,7 +250,23 @@ export function Activity({ events, actions, compact = false }: HistoryProps & { 
   );
 }
 
-export function Overview({ data, members, events, actions }: HistoryProps & { data: Data; members: number }) {
+export function Overview({
+  data,
+  members,
+  pendingPayments,
+  unshipped,
+  openClaims,
+  unanswered,
+  events,
+  actions,
+}: HistoryProps & {
+  data: Data;
+  members: number;
+  pendingPayments: number;
+  unshipped: number;
+  openClaims: number;
+  unanswered: number;
+}) {
   const active = data.products.filter((p) => p.status === 'ACTIVE');
   const saleIds = new Set(active.map((p) => p.id));
   const low = data.skus
@@ -234,6 +280,25 @@ export function Overview({ data, members, events, actions }: HistoryProps & { da
   ] as const;
   return (
     <>
+      {pendingPayments > 0 && (
+        <div className="ms-box ms-caption">
+          <h2>결제 확인 필요 {pendingPayments}건</h2>
+          <a href="/admin/reconciliation">
+            거래 확인 <Icon name="arrow" />
+          </a>
+        </div>
+      )}
+      <div className="ms-box ms-caption">
+        <a href="/admin/shipments?waiting=true">
+          미발송 {unshipped ?? 0}건 <Icon name="arrow" />
+        </a>
+        <a href="/admin/claims">
+          교환·반품 {openClaims ?? 0}건 <Icon name="arrow" />
+        </a>
+        <a href="/admin/inquiries">
+          미답변 {unanswered ?? 0}건 <Icon name="arrow" />
+        </a>
+      </div>
       <div className="ms-metrics">
         {metrics.map(([icon, label, count, unit, href]) => {
           const value = (

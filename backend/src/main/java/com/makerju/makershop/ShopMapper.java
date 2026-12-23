@@ -15,7 +15,7 @@ interface ShopMapper {
         WHERE p.status='ACTIVE'
         """;
     String CARD = """
-        SELECT p.id,p.name,c.name,p.series,p.image IS NOT NULL,p.version,s.price,s.stock
+        SELECT p.id,p.name,c.name,p.series,p.image_key,p.version,s.price,s.stock
         """;
     String FILTER = """
         <if test="q!=''"> AND LOCATE(#{q},p.name)>0 </if>
@@ -40,8 +40,6 @@ interface ShopMapper {
     String description(long id);
     @Select("SELECT id,label,price,stock-reserved FROM sku WHERE product_id=#{id} ORDER BY id")
     List<Option> options(long id);
-    @Select("SELECT id,image FROM product WHERE id=#{id} AND status='ACTIVE' AND image IS NOT NULL")
-    CatalogMapper.Photo image(long id);
     @Select("SELECT DISTINCT c.name FROM category c JOIN product p ON p.category_id=c.id WHERE p.status='ACTIVE' ORDER BY c.name")
     List<String> categories();
     @Select("SELECT DISTINCT series FROM product WHERE status='ACTIVE' AND series!='' ORDER BY series")
@@ -82,7 +80,7 @@ interface ShopMapper {
     @Select("""
         SELECT s.id,IF(p.status='ACTIVE',p.id,NULL),IF(p.status='ACTIVE',p.name,'판매 종료 상품'),
                IF(p.status='ACTIVE',s.label,''),IF(p.status='ACTIVE',s.price,0),
-               IF(p.status='ACTIVE',s.stock-s.reserved,0),i.quantity,i.unit_price
+               IF(p.status='ACTIVE',s.stock-s.reserved,0),i.quantity,i.unit_price,IF(p.status='ACTIVE',p.image_key,NULL)
         FROM cart_item i JOIN sku s ON i.sku_id=s.id JOIN product p ON p.id=s.product_id
         WHERE i.cart_id=#{id} ORDER BY i.sku_id
         """)

@@ -18,6 +18,11 @@ repositories {
 }
 
 dependencies {
+    implementation('software.amazon.awssdk:s3:2.61.4') {
+        exclude group: 'software.amazon.awssdk', module: 'apache-client'
+        exclude group: 'software.amazon.awssdk', module: 'netty-nio-client'
+    }
+    implementation 'software.amazon.awssdk:url-connection-client:2.61.4'
     testImplementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:3.3.0'
     compileOnly 'io.swagger.core.v3:swagger-annotations-jakarta:2.2.38'
     implementation 'org.springframework.boot:spring-boot-starter-security'

@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 (cd backend && ./gradlew bootJar)
+export LOCAL_PAYMENT=true TOSS_CLIENT_KEY= TOSS_SECRET_KEY=
+export ADMIN_BOOTSTRAP_PASSWORD="$(openssl rand -hex 16)"
 export DB_PASSWORD=test-only ADMIN_EMAIL=admin@example.org COOKIE_SECURE=false SERVER_ADDRESS=127.0.0.1
 export SMTP_HOST=127.0.0.1 SMTP_SSL=false SMTP_USER= SMTP_PASSWORD=
 db=$(docker run --rm -d -p 127.0.0.1::3306 -e MARIADB_RANDOM_ROOT_PASSWORD=yes -e MARIADB_DATABASE=makershop -e MARIADB_USER=makershop -e MARIADB_PASSWORD="$DB_PASSWORD" mariadb:11.4)

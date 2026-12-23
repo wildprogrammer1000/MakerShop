@@ -17,6 +17,8 @@ if [[ ! -x frontend/node_modules/.bin/next ]]; then (cd frontend && npm ci); fi
   set -a
   source .env.local
   unset ROOT_PASSWORD
+  export LOCAL_PAYMENT=true
+  export PRODUCT_PREFIX=makershop-local
   export SERVER_ADDRESS=127.0.0.1 SERVER_PORT=8300 COOKIE_SECURE=false
   export SERVER_SERVLET_SESSION_COOKIE_NAME=MAKERSHOP_LOCAL
   export DB_URL=jdbc:mariadb://127.0.0.1:13306/makershop

@@ -5,10 +5,10 @@ import org.apache.ibatis.annotations.*;
 
 @Mapper
 interface MemberMapper {
-    record Member(long id, String email, String hash, String nickname, String role, long version) {}
+    record Member(long id, String email, String hash, String nickname, String role, long version,boolean suspended) {}
     record Event(long id, Long actor, String action, String time) {}
 
-    String SELECT = "SELECT id, email, password_hash, nickname, role, session_version FROM member ";
+    String SELECT = "SELECT id, email, password_hash, nickname, role, session_version,suspended FROM member ";
     @Select(SELECT + "WHERE email=#{email}")
     Member byEmail(String email);
 
@@ -50,4 +50,20 @@ interface MemberMapper {
 
     @Select("SELECT COUNT(*) FROM member WHERE role='MEMBER'")
     long memberCount();
+
+    @Select("SELECT COUNT(*) FROM payment WHERE status IN ('IN_PROGRESS','UNKNOWN','CANCELING')")
+    long pendingPayments();
+    @Select("SELECT COUNT(*) FROM orders o LEFT JOIN shipment s ON s.order_number=o.number WHERE o.status='PAID' AND s.order_number IS NULL")
+    long unshipped();
+    @Select("SELECT COUNT(*) FROM claim WHERE state NOT IN ('REFUNDED','EXCHANGED','REJECTED','WITHDRAWN')")
+    long openClaims();
+    @Select("SELECT COUNT(*) FROM inquiry WHERE answer IS NULL")
+    long unanswered();
+
+    @Select(SELECT+"WHERE google_subject=#{sub}")
+    Member google(String sub);
+    @Select("SELECT google_subject IS NOT NULL FROM member WHERE id=#{id}")
+    boolean linked(long id);
+    @Update("UPDATE member SET google_subject=#{sub} WHERE id=#{id} AND role='MEMBER' AND NOT suspended AND google_subject IS NULL")
+    int link(long id,String sub);
 }
